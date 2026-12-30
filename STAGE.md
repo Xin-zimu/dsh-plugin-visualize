@@ -859,3 +859,13 @@ can be built.
 
 **Exit:** none is defined. The trial ends when the owner says so; there is no
 completion criterion that justifies adding infrastructure.
+
+## Function plots — 2026-12-30
+
+The owner started part 1 of the [interactive explanation plan](PLAN.md#proposed-work--model-authored-interactive-explanations)
+alongside the daily trial. Scope covers the HTML frame helper, its authoring
+guidance, tests and desktop installation. The model chooses the content and
+can still write custom HTML. First check continuous sampling, exact points,
+gaps, slider changes and replay. Then check discrete samples and linked views.
+Record browser layout checks and desktop trials separately. Preview handoff
+and local repair remain proposals.

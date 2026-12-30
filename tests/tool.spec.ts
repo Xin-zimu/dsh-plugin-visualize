@@ -194,6 +194,8 @@ describe('visualizeTool description', () => {
     expect(tool.guidance?.text).toContain('one-sentence answer')
     expect(tool.guidance?.text).toContain('call visualize directly')
     expect(tool.description).toContain('dshViz.bind')
+    expect(tool.description).toContain('dshViz.plot')
+    expect(skill?.content).toContain('dshViz.plot')
     expect(tool.description).toContain('<span data-viz-tex>')
     expect(tool.guidance?.text).toContain('<div data-viz-tex>')
     expect(tool.guidance?.text).toContain('at the top of the HTML card')

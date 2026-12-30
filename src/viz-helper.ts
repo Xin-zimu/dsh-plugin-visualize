@@ -48,6 +48,8 @@
  *   `update(labels, data0, data1…)` works before that too: the first draw
  *   then animates in with the latest data. `theme.fade(color, a?)` is the
  *   house vertical gradient fill.
+ * - `dshViz.plot(root, { x, y })` draws functions or samples in an SVG.
+ *   Call `update({ curves, highlight })` from a bind callback to redraw.
  * - `.viz-tabs` work without script: a click selects its `.viz-tab`, and a
  *   tab's `aria-controls` panel shows while the others hide; a `.viz-tabs`
  *   with an id, marked or inside a `data-viz-keep` container, keeps the pick.
@@ -56,6 +58,7 @@
  */
 
 import type { ChartPreset, StyleId } from './style.ts'
+import { plotScript } from './plot.ts'
 
 /** Wire type of the frame→card composer prompt (`dshViz.prompt`). */
 export const PROMPT_MESSAGE_TYPE = 'dsh-visualize:prompt'
@@ -466,10 +469,11 @@ export function vizHelperScript(style: StyleId, chart: ChartPreset, promptToken?
       if (on) selectTab(list, on, false);
     });
   });
+  ${plotScript}
   window.dshViz = {
     style: STYLE, color: color, chartDefaults: chartDefaults, fontsReady: fontsReady,
     canPrompt: PROMPT_TOKEN !== null, prompt: prompt,
-    bind: bind, fmt: fmt, chart: chart,
+    bind: bind, fmt: fmt, chart: chart, plot: plot,
     state: {
       get: getState,
       set: function (key, value) { return setState(String(key), value); },

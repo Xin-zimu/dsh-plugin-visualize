@@ -1,0 +1,1 @@
+{"id":"43d0aad5","model":"qoder-cn/dfmodel","plotGuidance":true,"elapsed":36.687,"usage":{"inputTokens":28702,"outputTokens":5315,"totalTokens":92257,"cacheReadTokens":58240},"calls":[{"name":"skill","start":11.697,"end":11.722,"error":false,"plotCount":0},{"name":"visualize","action":"create","start":33.768,"end":33.786,"error":false,"plotCount":1,"sourceChars":2439}]}

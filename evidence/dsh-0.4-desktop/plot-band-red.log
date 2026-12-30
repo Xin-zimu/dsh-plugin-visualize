@@ -1,0 +1,25 @@
+
+ RUN  v4.1.10 <repo>
+
+ ❯ tests/frame-helpers.spec.ts (18 tests | 1 failed | 17 skipped) 70ms
+     × samples both band edges even when the model only marks the peak 69ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > dshViz.plot > samples both band edges even when the model only marks the peak
+AssertionError: expected [ '', '0,230', …(846) ] to include '176.25,230'
+ ❯ tests/frame-helpers.spec.ts:177:36
+    175|       const path = area.querySelector('path')!.getAttribute('d')!
+    176|       for (const edge of [-1 / duration, 1 / duration]) {
+    177|         expect(path.split(/[ML]/)).toContain(`${width * (edge + 3) / 6…
+       |                                    ^
+    178|       }
+    179|       expect(area.querySelectorAll('circle')).toHaveLength(1)
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  22:20:30
+   Duration  1.15s (transform 99ms, setup 0ms, import 419ms, tests 70ms, environment 501ms)

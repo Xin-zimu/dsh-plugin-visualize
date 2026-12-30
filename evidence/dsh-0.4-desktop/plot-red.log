@@ -1,0 +1,98 @@
+
+ RUN  v4.1.10 <repo>
+
+ ❯ tests/frame-helpers.spec.ts (16 tests | 2 failed | 14 skipped) 70ms
+     × aligns the sampled peak, exact zeros and band, and restores the saved slider 41ms
+stderr | tests/frame-helpers.spec.ts > dshViz.plot > aligns the sampled peak, exact zeros and band, and restores the saved slider
+Error: Uncaught [TypeError: dshViz.plot is not a function]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at processJavaScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:240:7)
+    at HTMLScriptElementImpl._innerEval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+     × splits a path at an off-grid pole and at nonfinite samples 28ms
+    at ResourceQueue.push (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21)
+    at HTMLScriptElementImpl._eval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:167:12)
+    at HTMLScriptElementImpl._poppedOffStackOfOpenElements (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:130:10)
+    at JSDOMParse5Adapter.onItemPop (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\parser\html.js:175:43)
+    at Parser.onItemPop (<repo>\node_modules\.pnpm\parse5@7.3.0\node_modules\parse5\dist\cjs\parser\index.js:176:90) TypeError: dshViz.plot is not a function
+    at about:blank:2:25
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at processJavaScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:238:10)
+    at HTMLScriptElementImpl._innerEval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21)
+    at HTMLScriptElementImpl._eval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:167:12)
+    at HTMLScriptElementImpl._poppedOffStackOfOpenElements (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:130:10)
+
+stderr | tests/frame-helpers.spec.ts > dshViz.plot > splits a path at an off-grid pole and at nonfinite samples
+Error: Uncaught [TypeError: dshViz.plot is not a function]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at processJavaScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:240:7)
+    at HTMLScriptElementImpl._innerEval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21)
+    at HTMLScriptElementImpl._eval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:167:12)
+    at HTMLScriptElementImpl._poppedOffStackOfOpenElements (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:130:10)
+    at JSDOMParse5Adapter.onItemPop (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\parser\html.js:175:43)
+    at Parser.onItemPop (<repo>\node_modules\.pnpm\parse5@7.3.0\node_modules\parse5\dist\cjs\parser\index.js:176:90) TypeError: dshViz.plot is not a function
+    at about:blank:2:14
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at processJavaScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:238:10)
+    at HTMLScriptElementImpl._innerEval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21)
+    at HTMLScriptElementImpl._eval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:167:12)
+    at HTMLScriptElementImpl._poppedOffStackOfOpenElements (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:130:10)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > dshViz.plot > aligns the sampled peak, exact zeros and band, and restores the saved slider
+AssertionError: expected  to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:138:60
+    136|       input.dispatchEvent(new window.Event('input', { bubbles: true }))
+    137|       await draw()
+    138|       expect(document.querySelectorAll('#spectrum > svg')).toHaveLengt…
+       |                                                            ^
+    139|       expect(document.querySelector('svg')).toBe(svg)
+    140|       const area = svg.querySelector('svg')!
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/frame-helpers.spec.ts > dshViz.plot > splits a path at an off-grid pole and at nonfinite samples
+AssertionError: expected  to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:174:19
+    172|     await new Promise<void>(resolve => window.requestAnimationFrame(()…
+    173|     const paths = document.querySelectorAll('svg svg path')
+    174|     expect(paths).toHaveLength(2)
+       |                   ^
+    175|     for (const path of paths) {
+    176|       expect(path.getAttribute('d')).not.toMatch(/NaN|Infinity/)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 14 skipped (16)
+   Start at  21:56:09
+   Duration  13.75s (transform 308ms, setup 0ms, import 597ms, tests 70ms, environment 12.28s)

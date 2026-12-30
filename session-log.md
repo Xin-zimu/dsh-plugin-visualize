@@ -7,6 +7,128 @@ to the history. If you are an agent starting work, read this first.
 
 ## 1. Current version
 
+### 2026-12-30 离散采样图桌面确认
+
+用户在原会话 6e35cfbf 发送更新请求。截图确认 N=4 时四根蓝色茎线、
+窗外灰色零点、第一零点 ±0.250 和主瓣宽度 0.500。Node 解压会话记录，
+核对一次 update 的参数、路径、结果和保存的片段，均与预览一致。
+用 Node 标准输入重放保存的片段，首次因相对导入路径失败，改用
+`./src/` 后 lint 无发现，五个窗长和状态恢复通过。见[桌面确认](evidence/dsh-0.4-desktop/discrete-confirm.log)
+及[重放结果](evidence/dsh-0.4-desktop/discrete-saved.log)。本次仅更新证据和日志。
+
+### 2026-12-30 离散矩形窗采样图
+
+用户要求替换左侧铺满容器的蓝块。读取会话 6e35cfbf 的原始片段，
+原滑块范围 4 至 64。用 `node tmp/discrete-window.mjs` 生成交互预览
+和 `tmp/discrete-window-update.json`。横轴固定为 −5 至 69，样本
+−4 至 68，窗内蓝色茎线，窗外灰色零点。两图共用 bind，保留滑块 ID，
+频谱标记两侧第一零点。原会话需用户发送更新请求，预览独立可用。
+
+核对会话元数据与补丁，匹配唯一。lint 无发现，五个窗长和回放通过。
+`node tmp/discrete-check.mjs` 首次误用内部 SVG 内容边界，改按视口
+坐标核对后六组无裁切或重叠。更新工具说明和技能，`pnpm run check`
+退出 0，类型检查与构建通过，955 项通过、4 项跳过。桌面安装五个
+文件哈希一致，client.js 63926FAF…，index.js 9AF350DB…，技能
+05D4F087…。见[离散矩形窗记录](evidence/dsh-0.4-desktop/README.md#离散矩形窗采样图)。
+
+### 2026-12-30 矩形窗复测与阴影边缘采样
+
+用户重启后手动复测。核对安装哈希，读取 session-43d0aad5 的 zstd
+会话记录和保存的 HTML。新指引已送达，模型读一次技能，调用一次
+visualize，无更新。整轮 36.687 秒，92257 token。新卡片使用
+dshViz.plot，上一轮的面积错误消失。横轴仍将普通频率称为归一化频率。
+补充横轴单位指引。保存的片段仅标注中心点，复测发现主瓣边缘漏采。
+将可见阴影端点加入每条连续曲线的采样集合，保留模型指定的标记。
+
+用 `node tmp/rect-check.mjs` 重放实际片段，修复前六个窗宽中四个
+出现偏差，最大 4.6592 px。修复后六个均对齐，读数与回放通过。
+`pnpm exec vitest run tests/frame-helpers.spec.ts -t "samples both band edges"`
+修复前失败，随后 `pnpm exec vitest run tests/frame-helpers.spec.ts`
+通过 18 项。`pnpm run check` 退出 0，类型检查、构建通过，955 项通过、
+4 项跳过。桌面安装核对六个文件，client.js 63926FAF…，index.js
+DAD4ACCF…，技能 034A4A9D…。自动 smoke 探测在 G0 因协议差异和缺少
+会话报 BLOCKED，退出 1。此次修复待桌面重启生效。首图、首次可操作、
+折叠和桌面回放仍待实测。[记录](evidence/dsh-0.4-desktop/README.md#矩形窗复测)
+
+### 2026-12-30 绘图桌面实测与提示修订
+
+用户手动提交四题。核对桌面安装哈希、四份会话记录、三份卡片和截图。
+前三题各生成一张卡片，时移题在一个 bind 中使用三个 plot，矩形窗和
+反向传播使用自写 SVG。第四题一句话，无工具调用。矩形窗生成后两次
+尝试修改滑块颜色，第一次缺少 title，第二次成功。发现把频谱积分
+误写为幅度谱面积。更新工具说明、引导和技能，提醒核对单位、归一化
+与积分对象，成功后直接解释，实质修正时带原标题、模式和路径。
+历史卡片保留原文。详见[桌面记录](evidence/dsh-0.4-desktop/README.md#四题桌面实测)。
+
+用 Node zstd 读取本项目的四份 session.v4.jsonl.zstd，按 assistant/message
+汇总用量，按 turn/start 到 turn/end 计时。用 `node tmp/desktop-trial.mjs`
+在 jsdom 复测三份保存的片段，九个输入位置和三次恢复均通过。
+`pnpm run check` 退出 0，类型检查、构建通过，954 项测试通过，4 项跳过。
+更新桌面副本，五个文件哈希一致，client.js 6FC71063…，index.js 459C3ED6…，
+技能 8482AC00…。[检查日志](evidence/dsh-0.4-desktop/plot-guidance-check.log)
+和[安装日志](evidence/dsh-0.4-desktop/plot-guidance-install.log)。
+仍待桌面重启后验证新提示、首图和可操作时间、折叠时机与实际回放。
+
+### 2026-12-30 通用函数绘图与参数联动
+
+用户明确启动 PLAN 第 1 步，覆盖日常试用阶段仅修复实测问题的限制。
+保留上一轮交接，按 AGENTS 顺序读文档。main 和 origin/main 均为
+8121be9，工作树只有既有交接改动，连续两次核对其哈希一致，3093 空闲。
+新增 [绘图阶段](STAGE.md#function-plots--2026-12-30) 和
+[HTML 帮助函数](docs/specifications/FUNCTION_CATALOG.md#html-frame-helper)。
+模型自主选择公式、参数、视图和调用时机。工具说明和技能提供通用示例。
+复用 bind、控件持久化和主题。绘图使用单个外层 SVG、内部裁剪视口、
+按帧合并重绘、宽度观察和移除清理。支持多曲线、精确点、断线、
+阴影区间、离散样本和共享参数。预览和局部修复仍是后续提案。
+
+**检查。** [证据](evidence/dsh-0.4-desktop/README.md#通用函数绘图与参数联动)。
+`pnpm exec vitest run tests/frame-helpers.spec.ts -t dshViz.plot` 在新增
+接口前失败 2 项，接入连续图后通过 2 项。离散图接入前失败 1 项，
+随后 `pnpm exec vitest run tests/frame-helpers.spec.ts` 通过 17 项。
+加上 lint 和 tool 两个文件后通过 75 项。独立 Edge 检查最初遇到
+CRLF 解析错误和过早读取，修正临时脚本后验证三种宽度、主题和裁剪。
+`pnpm run check` 退出 0，两个类型检查和构建通过，48 个文件中
+954 项通过、4 项跳过。备份并更新 desktop 插件，8 个文件的 SHA-256
+一致。client.js 为 6FC71063…，index.js 为 5F1F4FC9…，技能为 DAF95FE7…。
+`node evidence/lib/probe.mjs --what=smoke --installed=<desktop插件lib>`
+在 G0 因协议差异和缺少会话报 BLOCKED，进程退出 1。未操作 DSH 发送框。
+
+**当轮实测计划。** 用快捷方式重启桌面版，请用户在四个新会话按 PLAN 原题提问。
+记录模型选择、首图、可操作、完成时间、调用和用量，核对滑块联动、
+折叠前后卡片数量和回放。上轮记录的聊天结果属于旧构建。
+
+### 2026-12-30 新对话交接
+
+**基线。** 项目是 `dsh-plugin-visualize`。GitHub 的 `origin/main` 和本地
+`main` 都在 `8121be9`，写交接前工作区干净。先按 [AGENTS.md](AGENTS.md)
+的顺序读项目文档。当前处于 [日常试用](STAGE.md#daily-trial--real-use-validation-started-2026-11-08)，
+用户已要求记录方案，是否启动开发由新对话中的指令决定。
+
+**桌面版。** DSH 0.4.0-rc.1 使用 `~/.dsh/profiles/desktop` 中的本地
+`@dsh-unified/visualize` 0.1.1。交接时用 `Get-FileHash` 核对了桌面安装
+与仓库构建，`lib/client.js`、`lib/index.js` 和 `assets/visualize-skill.md`
+分别匹配 `A24E7525…`、`80955A00…`、`3D07FB76…`。提交前运行
+`pnpm run check`，类型检查和构建通过，951 项测试通过，4 项跳过。
+交接只更新文档，检查了 Git 状态和远端提交，并运行 `git diff --check`。
+
+**用户目标。** 普通问题能让模型自行判断是否调用 `visualize`，根据当前问题
+生成有交互的图解。保留单工具、HTML 沙箱和 OpenUI。DTFT 示例仅供显式调用。
+用户要求由助手处理代码、构建和安装。桌面操作禁用 Computer Use，涉及发送框时
+请用户手动提问。重启时用桌面快捷方式，直接从命令行启动曾触发更新器 EPIPE。
+
+**实测进度。** 用户已确认重启后卡片底部空白消失。内置 DeepSeek Flash 高推理
+在矩形窗题上直接调用了工具，生成的 LaTeX 由本地 KaTeX 渲染。该轮耗时 48 秒，
+总用量 67,147 token。此前 Magpie 的几次测试以文字回答结束，原因未确认。
+最新提示要求公式、控件和读数放在图上方。独立浏览器测试已验证分式，
+新布局仍待桌面新会话确认。详见 [桌面实测记录](evidence/dsh-0.4-desktop/README.md)。
+
+**后续提案。** [PLAN.md](PLAN.md#proposed-work--model-authored-interactive-explanations)
+记录了三步方案。先在 `src/viz-helper.ts` 试做通用函数图，复用 `dshViz.bind`，
+让模型决定公式、参数和关键点。再验证 DSH 能否在正文内原位完成流式预览，
+最后复用 `update` 做局部修复。拟议的 `dshViz.plot` 尚未实现。若用户启动开发，
+先明确阶段范围并按计划的矩形窗、时移、反向传播和一句话 DTFT 四题做对照。
+记录首次出图、首次可操作、整轮耗时和用量，并检查两种折叠时机下的卡片数量。
+
 **2026-12-30 GitHub update.** Prepared the desktop changes, evidence and
 planning notes for the owner's requested push to `main`. The final
 `pnpm run check` exited 0. Both type checks and builds passed. Vitest
@@ -142,10 +264,13 @@ hash and React act warnings. Desktop activation and saving remain untested.
 | HEAD | see `git log -1` |
 | Upstream baseline | dsh-visualize `cf6b3a3`, dsh-intelligent-ui `0b08749`, open-intelligent-ui `16ef264` |
 | **Installed DSH host** | Desktop CLI **0.4.0-rc.1**. Global `dsh` on PATH **0.2.1-rc.5**. |
-| **Daily profile** | `~/.dsh/profiles/desktop` uses the local `@dsh-unified/visualize` 0.1.1 package. The December client bundle starts with `A9A1F565…`. See `evidence/dsh-0.4-desktop/README.md`. |
+| **Daily profile** | `~/.dsh/profiles/desktop` uses the local `@dsh-unified/visualize` 0.1.1 package. The current client bundle starts with `63926FAF…`. See `evidence/dsh-0.4-desktop/README.md`. |
 | **Plugin compile baseline** | DSH **0.4.0-rc.1**, Cordis 4.3.0, React 19.3.1. |
 
 ## 2. Current stage
+
+The following table records the November handoff. See §1 for the December
+desktop build, compatibility details and open checks.
 
 | Field | Value |
 | --- | --- |

@@ -34,3 +34,21 @@ recognised as Button actions. Evaluating them is stage 2/3 work.
 while a Chart's `format: "percent"` expects a **fraction** (`0.45` → 45%).
 Upstream documents this trap; it is carried here deliberately rather than
 silently unified.
+
+## HTML frame helper
+
+`dshViz.plot(target, { x, y })` takes a container or selector and two axes
+with increasing finite `domain: [min, max]` and optional short `label` strings.
+The returned handle accepts `update({ curves, highlight })` and `dispose()`.
+Updates replace the data. The latest update draws on the next animation frame.
+Removing the target releases the observers.
+
+- A series has an optional label and either `value(x)` or `samples: [[x,y], …]`.
+  The latter draws stems from zero, clamped to the visible range.
+- Supply the limit at a removable singularity. Nonfinite values and declared
+  `breaks` split the path. `keyPoints` inserts and marks exact abscissas.
+  `highlight: [lo, hi]` shades the visible part of an interval and samples
+  its two visible edges on each continuous curve. Only keys get markers.
+- Each plot takes up to six series. Each function uses at most 1,601 regular
+  points plus 128 keys, 128 breaks and two band edges. Each sample series takes
+  up to 512 pairs.

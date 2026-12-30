@@ -27,6 +27,12 @@ example as-is only when the user explicitly requests that example.
 - For a process, expose an input and show its effect on the output.
 - Recompute every dependent plot and readout from the same data when an
   input changes. Label axes and units.
+- Check each claim against the quantity shown. Distinguish a normalized
+  curve from its raw values. For Fourier transforms, distinguish the
+  integral of the spectrum, the integral of its magnitude and the energy.
+  Use one frequency convention throughout and label any conversion.
+  Normalizing amplitude leaves frequency in its original units. For time in
+  seconds, label the ordinary frequency axis `f (Hz)`.
 - Write each HTML equation as LaTeX inside its own element. Use
   `<span data-viz-tex>\frac{a}{b}</span>` inline or
   `<div data-viz-tex>\sum_{n=0}^{N-1}x[n]</div>` on a separate line.
@@ -45,8 +51,8 @@ the whole request in a single quick pass, in about a minute of work.
 - Do **not** create or modify workspace files, scratch scripts, harnesses,
   fixtures or test data. Do **not** run Node, DOM stubs, headless browsers,
   window sweeps, render loops or any test of the card outside the app.
-- Call `visualize` once. A single in-place patch is acceptable **only if the
-  tool's reply reports an error or missing render**; never patch to polish.
+- Call `visualize` once. Reserve in-place patches for substantive corrections
+  such as a wrong formula or missing render. Skip cosmetic changes.
 - The tool's lint/render reply is the only runtime check. When it says the card
   rendered, it is done: stop there, even if you could keep polishing. Do not
   audit, measure or re-verify the render; do not inspect the plugin's `lib/`
@@ -60,6 +66,45 @@ the whole request in a single quick pass, in about a minute of work.
 - After the render, reply in the user's language with one or two sentences.
   No English step-by-step engineering log, no "I verified…" narration, no
   interim progress messages.
+
+## Function plots
+
+Use `dshViz.plot` for responsive SVG axes, curves and samples. Choose the
+formula, ranges, labels and controls for the current question. For example,
+the same slider can change a curve and the value at a marked point.
+
+```html
+<section id="demo" data-viz-keep>
+  <div data-viz-tex>y=ax^2</div>
+  <label>a <input type="range" name="a" min="-2" max="2" step="0.1" value="1"></label>
+  a = <output data-viz-out="a"></output> · y(1) = <output data-viz-out="atOne"></output>
+  <div id="graph"></div>
+</section>
+<script>
+const graph = dshViz.plot('#graph', {
+  x: { domain: [-2, 2], label: 'x' }, y: { domain: [-8, 8], label: 'y' }
+})
+dshViz.bind('#demo', ({ a }) => {
+  graph.update({ curves: [{ label: 'y', value: x => a*x*x, keyPoints: [0, 1] }] })
+  return { atOne: a }
+})
+</script>
+```
+
+- Give each plot a container and increasing finite domains. Include units in
+  axis labels. Use short series labels. Each update replaces the series.
+- Add a fixed comparison as another curve. Use `keyPoints` for exact x values,
+  return the limit at removable holes and use `breaks: [x0]` for poles or jumps.
+  Return `NaN` for undefined regions. Use `highlight: [lo, hi]` beside `curves`
+  to shade an interval.
+- For discrete stems use `{ label: 'samples', samples: [[0, 1], [1, 2]] }`.
+  When the number of active samples changes, keep the index axis fixed
+  across the slider range. Show inactive samples at zero on both sides
+  when the sequence has finite support. Leave vertical padding so the
+  endpoints and zero markers are visible. For a binary sequence, use
+  `y: { domain: [-0.2, 1.2], label: 'w[n]' }` and integer indices.
+  Create each plot once and update all linked views in one bind callback.
+  Use custom HTML or SVG when you need different interactions.
 
 ## Resources
 
@@ -75,16 +120,18 @@ for custom layouts. A simple function plot can use the inline contract above:
   updates, kept settings. The template for any standard chart.
 - `examples/quadratic-explorer.html` — a hand-rolled SVG function plot with an
   auto-fitted window, real axes/ticks, vertex/roots and kept sliders. The
-  template for any `y = f(x)` card.
+  example for custom SVG drawing.
 - `examples/comparison-chart.html` — a hand-rolled SVG comparison with
   direct labels and a hover detail. The template for custom visuals only.
 
-For a single function `y = f(x)` — especially a quadratic interactive demo —
+For a single function `y = f(x)`, use the short form above. For custom SVG,
 if you need a worked example, read `examples/quadratic-explorer.html` and adapt it. Do not read
 `references/charts.md` or `references/design.md` by default. Read them (or
 `references/charts.md` §"Math function plots (y = f(x))") only for complex,
 statistical or multi-panel charts, or when the request is not covered by the
 example. Never use Chart.js for a function plot.
+
+### Custom quadratic SVG
 
 The example is a **verified composition template**, not code to review: reuse
 its structure and interaction, and replace the function, coefficients, slider

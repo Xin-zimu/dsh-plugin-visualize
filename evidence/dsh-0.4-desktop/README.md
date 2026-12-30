@@ -92,3 +92,94 @@ DSH 0.4.0-rc.1 的折叠容器可以保留已挂载的工具行并设置 `hidden
 - 初次更新备份在 `~/.dsh/visualize-backup-0.4-20261230-1438`。第一次桌面调用只显示 12 字节的示例名。退出并重新启动 DSH 后重试，完整片段成功渲染。实测发现公式区多余的滚动条，调整排版、纵轴与游标交互。第二次更新的示例备份在 `~/.dsh/visualize-backup-0.4-20261230-1639`。
 - 两次 `node evidence/lib/probe.mjs --what=smoke --installed=<desktop插件lib>` 均在 G0 因 CLI 与扩展协议差异、缺少 agent tab 阻塞，见 lesson-smoke.json 和 lesson-recheck-smoke.json。用桌面窗口独立验证输入、提交、渲染和交互。最终仓库和安装副本的 client.js 哈希均为 A9A1F5651A0569043EECFCBEF8076E65351845D48EA89156CFBA460CCBB294ED，index.js 均为 0FD8B4BCF119BB6B003EE3B58FD6D86DEABE685221E456D83E77AB2D9052A4BE。新会话卡片、仓库和安装副本的 HTML 哈希均为 B0C9CEE83F79213BE7304F54EB2AB0B45ADB8952D174162D9DDED0663010EA12。
 - 16:40 新会话中，求和上下限、指数、信号模型和逆变换分式、积分上下限均可读，公式区无独立滚动条。点击频谱定位 0.5π，幅度 1.488，相位 −0.17π。延迟从 0 增到 1，时域右移一格，幅度仍为 1.488，相位变成 −0.67π。拖到 −0.5π，幅度 1.488，相位 0.67π。汉宁窗使两端样本衰减，旁瓣降低。N 从 16 调到 32 后主瓣变窄，频率从 0.35π 调至 0.62π 后双峰向外移动。重置恢复 16 点、0.35π、零延迟、矩形窗和幅度谱。
+
+## 通用函数绘图与参数联动
+
+2026-12-30，以 8121be9 为基线。用 `pnpm exec vitest run tests/frame-helpers.spec.ts -t dshViz.plot` 检查新增回归。缺少绘图接口时 [失败两项](plot-red.log)，实现连续图后 [通过两项](plot-continuous.log)。T 为 2、4、8 秒时，曲线包含峰值 1 和两侧零点，阴影边缘与零点一致，宽度依次是 1、0.5、0.25 Hz。保存值恢复后路径一致。另查极点和非有限值断线。
+
+加入联动测试后，缺少离散绘制时 [失败一项](plot-linked-red.log)。补上样本后 [frame-helpers 通过 17 项](plot-linked.log)。核对五根样本茎线、固定曲线、联动读数、同帧合并和移除清理。`pnpm exec vitest run tests/lint.spec.ts tests/tool.spec.ts tests/frame-helpers.spec.ts` [通过 75 项](plot-targeted.log)。
+
+独立 Edge 用 `node tmp/plot-check.mjs` 从技能读取示例，组装实际 frame 文档。第一次因 CRLF 读取失败，改为统一换行后直接 dump DOM 得到 pending。改用独立 headless 实例等待动画帧后读取 [结果](plot-edge.log)。宽度 280、720、360 px 时分别有 11、21、11 个标签，未见相交或越界。深色切换改变曲线颜色。越界直线在绘图区外的命中测试为空，外层 SVG 数量为一。
+
+`pnpm run check` [退出 0](plot-check.log)，两个类型检查、954 项测试和构建通过，4 项跳过。桌面更新前备份到 `~/.dsh/visualize-backup-plot-20261230-220135`，仓库与安装 [8 个文件哈希相同](plot-install.log)。`node evidence/lib/probe.mjs --what=smoke --installed=<desktop插件lib> --out=evidence/dsh-0.4-desktop/plot-smoke.json` [G0 BLOCKED](plot-smoke.json)，CLI 与扩展协议不匹配，未设置 BSK_SESSION，缺少 agent tab。进程退出 1，未进入产品检查。桌面新会话待用户手动验证。
+
+## 四题桌面实测
+
+2026-12-30 22:06 至 22:11，用户手动提问并提供四张截图。四个会话的
+请求头均含 `dshViz.plot`，模型标识为 `qoder-cn/dfmodel`。截图显示
+DeepSeek-Flash · Qoder CN。推理档位未从记录确认。用 Node 的
+`zstdDecompressSync` 读取会话，按 `assistant/message` 汇总用量，
+从 `turn/start` 计时。工具结果时间代表返回确认，首图和首次可操作
+时间需要录屏。见[汇总](plot-trial.jsonl)。
+
+| 题目 | 首次绘图结果 (秒) | 整轮 (秒) | 输入 | 缓存读取 | 输出 | 总量 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 矩形窗 | 63.642 | 73.558 | 20356 | 94464 | 12101 | 126921 |
+| 时移 | 31.865 | 35.999 | 14895 | 73984 | 5372 | 94251 |
+| 反向传播 | 97.278 | 101.001 | 16287 | 116608 | 17636 | 150531 |
+| 一句话 DTFT | — | 1.935 | 19941 | 未报告 | 358 | 20299 |
+
+- 矩形窗直接生成双 SVG，随后两次修改滑块颜色，第一次缺少标题，
+  第二次成功。截图中 T=3，第一零点 0.33，主瓣宽度 0.67。底部将
+  幅度谱面积写为 1。这里应为带符号的频谱积分等于 w(0)，绝对值
+  的全频积分发散。时域和频域横轴缺少单位。
+- 时移先读技能，再用三个 `dshViz.plot` 和一个 `bind` 联动时域、
+  幅度谱与相位谱。反向传播读技能与 design.md 后用自写 SVG 展示
+  分支梯度相加。DTFT 只有一句文字。
+- `node tmp/desktop-trial.mjs` 在 jsdom 中重放三个实际片段并派发
+  input 事件。核对 T=1、3、6 的零点与宽度，时移 −1、0、1 秒的幅度
+  重合与相位斜率，输入 −3、0、3 的损失和梯度。用各自保存的状态
+  重建帧，滑块、路径与文本一致。见[回放结果](plot-replay.log)。
+  桌面折叠时机、实际回放和首次交互时刻待测。
+
+根据上述问题修订模型指引。再次运行 `pnpm run check` [退出 0](plot-guidance-check.log)，
+954 项通过，4 项跳过。备份并安装后[核对五个文件](plot-guidance-install.log)。
+本轮四题使用修订前的指引。
+
+## 矩形窗复测
+
+2026-12-30 22:18，用户手动发送相同问题。请求头含修订后的指引。
+模型 `qoder-cn/dfmodel` 读取一次技能，调用一次 visualize，无更新。
+工具在 33.786 秒返回，整轮 36.687 秒，输入 28702、缓存读取 58240、
+输出 5315，总计 92257 token。首次可见与可操作时刻未知。
+[会话汇总](plot-rect-retest.jsonl)
+
+卡片使用一个 `dshViz.plot`，时域矩形宽度与频域阴影由同一滑块控制。
+截图为 T=2，第一零点 0.50，主瓣宽度 1.00，峰值为 1。未再声称幅度谱
+面积守恒。横轴仍写成归一化频率，补充指引以区分幅度归一化与频率单位。
+
+保存的 HTML 只指定 `keyPoints: [0]`。用 `node tmp/rect-check.mjs`
+在 jsdom 中检查阴影两边的曲线插值。T=0.5、1.3、2、3、4、6 时，
+修复前有四处窗宽偏离零线，最大 4.6592 px。将阴影的可见端点加入
+采样集合后，六个窗宽的偏差均小于 0.0001 px，状态恢复后路径一致。
+[复测结果](plot-rect-retest.log)
+
+新增回归先[失败](plot-band-red.log)，随后 [18 项帧测试通过](plot-band.log)。
+`pnpm run check` [退出 0](plot-band-check.log)，955 项通过、4 项跳过。
+更新桌面副本并[核对哈希](plot-band-install.log)。`node evidence/lib/probe.mjs
+--what=smoke --installed=<desktop插件lib>` [G0 BLOCKED](plot-band-smoke.json)，
+协议不匹配，缺少 BSK_SESSION 和 agent tab，退出 1。桌面重启后加载新版。
+
+## 离散矩形窗采样图
+
+2026-12-30，截图中的会话 6e35cfbf 使用了等宽伸缩块。将时域图改为
+固定索引范围的茎线图，显示 73 个样本，窗内为 1，窗外为 0。保留
+原滑块的范围、步长和状态键。频谱补上精确第一零点。
+`node tmp/discrete-window.mjs` [检查结果](discrete-window.log)。
+用 Node 解压原会话并核对更新参数的路径、标题、模式、后端、唯一
+匹配文本和补丁输出，[全部一致](discrete-patch.log)。原会话的更新
+需用户发送请求，独立预览已生成。
+
+`node tmp/discrete-check.mjs` 在独立 Edge 中检查 360、850、1600 px
+和 N=4、64。首次使用内部 SVG 的内容边界，修正为视口坐标后，
+六组均无采样点重叠、标签相交或越界。[检查结果](discrete-edge.log)。
+新增离散图生成提示，`pnpm run check` [通过](discrete-check.log)，
+955 项通过、4 项跳过。桌面已备份并更新，[五个文件哈希一致](discrete-install.log)。
+
+22:32 用户在原会话发送更新请求。Node 解压会话记录确认一次 read、
+一次 visualize update，耗时 11.466 秒，78677 token。工具参数与
+准备的补丁一致，原路径的保存副本和新结果的回放片段均与预览相同。
+截图显示 N=4 时四根蓝色茎线、窗外灰色零点和宽度 0.500。
+[会话确认](discrete-confirm.log)。通过 Node 标准输入运行重放检查，
+首次使用临时脚本的相对导入路径失败，改用仓库根路径后
+[五个窗长和状态恢复通过](discrete-saved.log)。

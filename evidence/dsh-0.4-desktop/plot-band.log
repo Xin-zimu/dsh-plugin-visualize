@@ -1,0 +1,8 @@
+
+ RUN  v4.1.10 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  22:20:48
+   Duration  1.67s (transform 95ms, setup 0ms, import 413ms, tests 642ms, environment 433ms)

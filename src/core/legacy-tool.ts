@@ -63,8 +63,17 @@ const DESCRIPTION =
   + 'or OpenUI for standard controls, tables and dashboards. '
   + 'For a simple explanation, write a compact inline HTML fragment directly. '
   + 'Use one unique root ID, labels in the user’s language, and theme colors or light-dark() pairs. '
-  + 'Use a named range input and dshViz.bind("#root", p => { redraw(p.n); return { n: p.n } }) '
-  + 'with <output data-viz-out="n"> for a parameter named n. Draw labeled axes in a responsive SVG. '
+  + 'For a function plot use <div id="p"></div> and in the fragment script: '
+  + 'const plot = dshViz.plot("#p", {x:{domain:[-2,2],label:"x"}, y:{domain:[-4,4],label:"y"}}); '
+  + 'dshViz.bind("#root", ({a}) => { plot.update({curves:[{label:"y",value:x=>a*x,keyPoints:[0]}]}); return {slope:a} }). '
+  + 'Use a named range input (name="a"), data-viz-keep on the root and <output data-viz-out="slope"></output>. '
+  + 'Choose the formula, bounds, labels and parameters for this question. Supply limits at removable holes, breaks:[x0] at jumps or poles, '
+  + 'highlight:[lo,hi] beside curves for a band. For discrete sequences use {samples:[[n,y],…]} for stems. '
+  + 'When length varies, keep a fixed sample-index axis, include zeros outside the active interval and leave room above and below the values. Update linked plots in the same bind. '
+  + 'Use custom HTML or SVG for other interactions. '
+  + 'Check units, normalization and any claimed invariant against the plotted quantity. For Fourier transforms, distinguish signed integrals, magnitude and energy. '
+  + 'Name each axis by its own quantity and unit. Normalizing amplitude leaves frequency in its original units. '
+  + 'After a successful render, explain the result. Reserve updates for substantive corrections and include the original title and path. '
   + 'Write equations as LaTeX in <span data-viz-tex>\\frac{a}{b}</span> or <div data-viz-tex>…</div> for display math. '
   + 'The card typesets them locally. Omit delimiters, imports and rendering scripts. Keep computation local. '
   + 'For complex layouts, OpenUI syntax or custom style instructions, consult the visualize skill as needed. '
@@ -83,7 +92,7 @@ const VISUAL_GUIDANCE = {
   order: 'WEB_SURFACE',
   text: `When answering an explanatory question, decide how to show the underlying relationship before drafting the reply.
 If the question asks why a quantity changes with a parameter, how a signal changes between representations, or how a value propagates through a process, use visualize in this turn. This includes ordinary questions without a request for a diagram.
-For a familiar relationship, call visualize directly in your first response using the tool description. Skip skill and reference reads. Use one adjustable input, one or two linked views and a short caption. For a mathematical relationship, put the defining equation in <div data-viz-tex> at the top of the HTML card. Place controls and live values before the plots. Aim for under 4000 characters of original HTML. Use the known formula and a single pass to compose the card. Explain the key observation briefly and refer to the chart by name, without assuming its position in the chat.
+For a familiar relationship, call visualize directly in your first response using the tool description. Skip skill and reference reads. Use one adjustable input, linked views and a short caption. For a mathematical relationship, put the defining equation in <div data-viz-tex> at the top of the HTML card. Place controls and live values before the plots. Aim for under 4000 characters of original HTML. Use the known formula and a single pass to compose the card. After a successful render, go straight to the explanation. Avoid cosmetic updates. Explain the key observation briefly and refer to the chart by name, without assuming its position in the chat.
 Respect requests for a short definition, a one-sentence answer, plain text, or source code. For these, answer in the requested format without a card.`,
 } as const
 
@@ -137,7 +146,7 @@ export function visualizeTool(
         enum: ['create', 'update'],
         description:
           '`create` (default) renders a new card from `source`. `update` patches the card at `path`, '
-          + 'replacing `old_str` with `new_str` — use it for a correction touching fewer than 20 lines in '
+          + 'with the original `title` and `mode`, replacing `old_str` with `new_str` — use it for a correction touching fewer than 20 lines in '
           + 'fewer than 5 places, and at most 4 times per reply; re-create the card for anything larger.',
       },
       backend: {

@@ -1,0 +1,7 @@
+lint {"sizeBytes":1930,"findings":[]}
+N 4 ones 4 zeros 69 width 0.500
+N 8 ones 8 zeros 65 width 0.250
+N 16 ones 16 zeros 57 width 0.125
+N 32 ones 32 zeros 41 width 0.063
+N 64 ones 64 zeros 9 width 0.031
+state replay ok

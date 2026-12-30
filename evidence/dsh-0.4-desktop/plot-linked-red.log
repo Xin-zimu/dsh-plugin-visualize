@@ -1,0 +1,68 @@
+
+ RUN  v4.1.10 <repo>
+
+stderr | tests/frame-helpers.spec.ts > dshViz.plot > links integer stems and a moving curve, batching changes and releasing removed plots
+Error: Uncaught [TypeError: curve.value is not a function]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at runAnimationFrameCallbacks (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:664:13)
+    at Timeout._onTimeout (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:640:11)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7) TypeError: curve.value is not a function
+    at about:blank:497:19
+    at Array.forEach (<anonymous>)
+    at about:blank:492:61
+    at Array.forEach (<anonymous>)
+    at draw (about:blank:470:8)
+    at invokeTheCallbackFunction (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\generated\Function.js:19:26)
+    at runAnimationFrameCallbacks (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:662:13)
+    at Timeout._onTimeout (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:640:11)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+
+stderr | tests/frame-helpers.spec.ts > dshViz.plot > links integer stems and a moving curve, batching changes and releasing removed plots
+Error: Uncaught [TypeError: curve.value is not a function]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at runAnimationFrameCallbacks (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:664:13)
+    at Timeout._onTimeout (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:640:11)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7) TypeError: curve.value is not a function
+    at about:blank:497:19
+    at Array.forEach (<anonymous>)
+    at about:blank:492:61
+    at Array.forEach (<anonymous>)
+    at draw (about:blank:470:8)
+    at invokeTheCallbackFunction (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\generated\Function.js:19:26)
+    at runAnimationFrameCallbacks (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:662:13)
+    at Timeout._onTimeout (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\Window.js:640:11)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+
+ ❯ tests/frame-helpers.spec.ts (17 tests | 1 failed | 14 skipped) 259ms
+     × links integer stems and a moving curve, batching changes and releasing removed plots 68ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > dshViz.plot > links integer stems and a moving curve, batching changes and releasing removed plots
+AssertionError: expected  to have a length of 5 but got +0
+
+- Expected
++ Received
+
+- 5
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:206:43
+    204|     expect(document.querySelector('output')!.textContent).toBe('25')
+    205|     const area = document.querySelector('#samples svg svg')!
+    206|     expect(area.querySelectorAll('line')).toHaveLength(5)
+       |                                           ^
+    207|     expect(area.querySelectorAll('circle')).toHaveLength(5)
+    208|     const width = Number(area.getAttribute('width'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 14 skipped (17)
+   Start at  21:58:04
+   Duration  1.21s (transform 99ms, setup 0ms, import 382ms, tests 259ms, environment 409ms)

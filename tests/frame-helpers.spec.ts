@@ -107,6 +107,154 @@ describe('DTFT explorer', () => {
   })
 })
 
+describe('dshViz.plot', () => {
+  const demo = `<section id="demo" data-viz-keep>
+    <input id="duration" type="range" name="T" min="0.5" max="8" step="0.25" value="2">
+    <output data-viz-out="width"></output><div id="spectrum"></div>
+    </section><script>
+    const plot = dshViz.plot('#spectrum', {
+      x: { domain: [-3, 3], label: 'f (Hz)' }, y: { domain: [0, 1], label: 'Amplitude' }
+    })
+    dshViz.bind('#demo', ({ T }) => {
+      const zero = 1 / T
+      plot.update({
+        curves: [{ value: f => f === 0 ? 1 : Math.abs(Math.sin(Math.PI*f*T)/(Math.PI*f*T)),
+          keyPoints: [-zero, 0, zero] }],
+        highlight: [-zero, zero]
+      })
+      return { width: 2 * zero }
+    })
+    </script>`
+
+  it('aligns the sampled peak, exact zeros and band, and restores the saved slider', async () => {
+    const { document, window, posted } = frame(demo)
+    const input = document.querySelector('input')!
+    const svg = document.querySelector('svg')!
+    const draw = () => new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
+    for (const duration of [2, 4, 8]) {
+      input.value = String(duration)
+      input.dispatchEvent(new window.Event('input', { bubbles: true }))
+      await draw()
+      expect(document.querySelectorAll('#spectrum > svg')).toHaveLength(1)
+      expect(document.querySelector('svg')).toBe(svg)
+      const area = svg.querySelector('svg')!
+      const width = Number(area.getAttribute('width'))
+      const height = Number(area.getAttribute('height'))
+      const band = area.querySelector('rect')!
+      const path = area.querySelector('path')!.getAttribute('d')!
+      const points = [...path.matchAll(/[ML]([^,]+),([^ML]+)/g)].map(match => [Number(match[1]), Number(match[2])])
+      const zero = 1 / duration
+      const left = width * (3 - zero) / 6
+      const right = width * (3 + zero) / 6
+      expect(points).toContainEqual([width / 2, 0])
+      expect(points).toContainEqual([left, height])
+      expect(points).toContainEqual([right, height])
+      expect(Number(band.getAttribute('x'))).toBe(left)
+      expect(Number(band.getAttribute('width'))).toBe(right - left)
+      expect(document.querySelector('output')!.textContent).toBe(String(2 * zero))
+    }
+    const saved = (posted.filter(message => (message as { type: string }).type === STATE_MESSAGE_TYPE).at(-1) as { state: CardState }).state
+    const replay = frame(demo, saved)
+    await new Promise<void>(resolve => replay.window.requestAnimationFrame(() => resolve()))
+    expect(replay.document.querySelector('input')!.value).toBe('8')
+    expect(replay.document.querySelector('path')!.getAttribute('d')).toBe(svg.querySelector('path')!.getAttribute('d'))
+    replay.window.close()
+    window.close()
+  })
+
+  it('samples both band edges even when the model only marks the peak', async () => {
+    const { document, window } = frame(demo.replace('keyPoints: [-zero, 0, zero]', 'keyPoints: [0]'))
+    const input = document.querySelector('input')!
+    for (const duration of [2, 4, 8]) {
+      input.value = String(duration)
+      input.dispatchEvent(new window.Event('input', { bubbles: true }))
+      await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
+      const area = document.querySelector('svg svg')!
+      const width = Number(area.getAttribute('width'))
+      const height = Number(area.getAttribute('height'))
+      const path = area.querySelector('path')!.getAttribute('d')!
+      for (const edge of [-1 / duration, 1 / duration]) {
+        expect(path.split(/[ML]/)).toContain(`${width * (edge + 3) / 6},${height}`)
+      }
+      expect(area.querySelectorAll('circle')).toHaveLength(1)
+    }
+    window.close()
+  })
+
+  it('links integer stems and a moving curve, batching changes and releasing removed plots', async () => {
+    const observers: { disconnected: boolean }[] = []
+    const { document, window } = frame(`<section id="lab">
+      <input type="range" name="n" min="1" max="8" value="2">
+      <output data-viz-out="total"></output><div id="samples"></div><div id="curves"></div>
+      </section><script>
+      const axes = { x: {domain: [-1,8]}, y: {domain: [0,8]} }
+      const samples = dshViz.plot('#samples', axes)
+      const curves = dshViz.plot('#curves', axes)
+      window.calls = 0
+      dshViz.bind('#lab', ({n}) => {
+        samples.update({curves: [{samples: Array.from({length:n}, (_,i) => [i,n])}]})
+        curves.update({curves: [{value: x => x}, {value: x => { calls++; return n }}]})
+        return {total: n*n}
+      })
+      </script>`, undefined, win => {
+      win.ResizeObserver = class {
+        disconnected = false
+        constructor() { observers.push(this) }
+        observe() {}
+        unobserve() {}
+        disconnect() { this.disconnected = true }
+      }
+    })
+    const draw = () => new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
+    await draw()
+    const paths = () => Array.from(document.querySelectorAll('#curves path'), path => path.getAttribute('d'))
+    const before = paths()
+    const calls = window['calls']
+    const input = document.querySelector('input')!
+    for (const n of [3, 4, 5]) {
+      input.value = String(n)
+      input.dispatchEvent(new window.Event('input', { bubbles: true }))
+    }
+    await draw()
+    expect(window['calls']).toBe(Number(calls) * 2)
+    expect(paths()).toHaveLength(2)
+    expect(paths()[0]).toBe(before[0])
+    expect(paths()[1]).not.toBe(before[1])
+    expect(document.querySelector('output')!.textContent).toBe('25')
+    const area = document.querySelector('#samples svg svg')!
+    expect(area.querySelectorAll('line')).toHaveLength(5)
+    expect(area.querySelectorAll('circle')).toHaveLength(5)
+    const width = Number(area.getAttribute('width'))
+    const height = Number(area.getAttribute('height'))
+    area.querySelectorAll('line').forEach((line, i) => {
+      expect(Number(line.getAttribute('x1'))).toBe(width * (i + 1) / 9)
+      expect(Number(line.getAttribute('y1'))).toBe(height)
+      expect(Number(line.getAttribute('y2'))).toBe(height * 3 / 8)
+    })
+    document.querySelector('#lab')!.remove()
+    await draw()
+    expect(observers.slice(0, 2).map(o => o.disconnected)).toEqual([true, true])
+    window.close()
+  })
+
+  it('splits a path at an off-grid pole and at nonfinite samples', async () => {
+    const { document, window } = frame(`<div id="p"></div><script>
+      dshViz.plot('#p', { x: {domain: [-1,1]}, y: {domain: [-5,5]} }).update({
+        curves: [{value: x => 1/(x-0.13), breaks: [0.13]},
+                 {value: x => 1/x, keyPoints: [0]}]
+      })
+    </script>`)
+    await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
+    const paths = document.querySelectorAll('svg svg path')
+    expect(paths).toHaveLength(2)
+    for (const path of paths) {
+      expect(path.getAttribute('d')).not.toMatch(/NaN|Infinity/)
+      expect(path.getAttribute('d')!.match(/M/g)).toHaveLength(2)
+    }
+    window.close()
+  })
+})
+
 describe('dshViz.fmt', () => {
   const fmt = frame('').window['dshViz'] as { fmt: Fmt }
   const f: Fmt = (n, o = {}) => fmt.fmt(n, { locale: 'en-US', ...(typeof o === 'number' ? { digits: o } : o as object) })

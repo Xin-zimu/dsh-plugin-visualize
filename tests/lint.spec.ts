@@ -416,7 +416,9 @@ describe('VZ102 lookups of absent ids', () => {
     expect(codes('<div id="lab"></div><script>document.querySelector("#lab-plot svg")</script>')).toContain('VZ102')
   })
 
-  it('checks the #id a dshViz.bind or dshViz.chart call names', () => {
+  it('checks the #id a dshViz.bind, chart or plot call names', () => {
+    expect(codes('<div id="lab"></div><script>dshViz.plot("#missing", {})</script>')).toEqual(['VZ102'])
+    expect(codes('<div id="lab"></div><script>dshViz.plot("#lab", {})</script>')).toEqual([])
     expect(codes('<div id="lab"></div><script>dshViz.bind("#lab-x", function () {})</script>')).toEqual(['VZ102'])
     expect(codes('<div id="lab"><canvas id="lab-plot"></canvas></div><script>dshViz.bind("#lab", function () {}); dshViz.chart("#lab-plot", {})</script>')).toEqual([])
   })
