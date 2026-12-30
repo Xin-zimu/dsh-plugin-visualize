@@ -13,6 +13,7 @@ import { act, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { apply } from '../src/client/index.tsx'
+import { VisualizeCard } from '../src/client/VisualizeCard.tsx'
 import { configFormsFolds, foldingSource, settingsScopeFolds } from '../src/client/folding.ts'
 import {
   cardsBefore, foldCard, resetEnclosingTurns, selectTurnCards, TURN_CARDS_KEY, turnCardsDefinition, TurnCards,
@@ -59,6 +60,7 @@ function reduce(events: readonly never[]) {
 }
 
 beforeAll(() => {
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   // jsdom lacks matchMedia; the frame only subscribes to appearance flips.
   window.matchMedia ??= (() => ({ addEventListener() {}, removeEventListener() {} })) as never
 })
@@ -286,6 +288,47 @@ describe('turn tail draws both backends (P3-06)', () => {
     expect(view.programs()).toHaveLength(1)
     expect(view.programs()[0]?.textContent).toContain('Prog')
     view.unmount()
+  })
+
+  it.each([
+    ['HTML', meta('viz/a.html'), 'iframe'],
+    ['OpenUI', program('viz/p.openui.html'), '[data-openui-card]'],
+  ] as const)('shows one %s card when a mounted tool row opens and closes', async (_name, descriptor, selector) => {
+    const card = { callId: 'c1', seq: 2, meta: descriptor }
+    const tail = mount(true, [card])
+    const otherSession = mount(true, [card], 's2')
+    const row = document.createElement('div')
+    row.setAttribute('hidden', 'until-found')
+    document.body.append(row)
+    const root = createRoot(row)
+    const props = {
+      callId: card.callId, visualizeSession: 's1',
+      block: { kind: 'result', isError: false, content: [], meta: descriptor },
+    } as unknown as Parameters<typeof VisualizeCard>[0]
+    const visible = () => document.querySelectorAll(`${selector}:not([hidden] *)`).length
+    try {
+      act(() => root.render(<VisualizeCard {...props} />))
+      expect(visible()).toBe(2)
+      await act(async () => { row.removeAttribute('hidden') })
+      expect(row.querySelectorAll(selector)).toHaveLength(1)
+      expect(tail.host.querySelectorAll(selector)).toHaveLength(0)
+      expect(otherSession.host.querySelectorAll(selector)).toHaveLength(1)
+      expect(visible()).toBe(2)
+      await act(async () => { row.dataset.chatMotion = 'collapse' })
+      expect(tail.host.querySelectorAll(selector)).toHaveLength(1)
+      await act(async () => { row.setAttribute('hidden', 'until-found') })
+      await act(async () => { delete row.dataset.chatMotion })
+      expect(visible()).toBe(2)
+      await act(async () => { row.removeAttribute('hidden') })
+      expect(tail.host.querySelectorAll(selector)).toHaveLength(0)
+      act(() => root.unmount())
+      expect(visible()).toBe(2)
+    } finally {
+      act(() => root.unmount())
+      row.remove()
+      tail.unmount()
+      otherSession.unmount()
+    }
   })
 
   it('stays empty when the host does not fold, for either backend (requirement 2)', () => {

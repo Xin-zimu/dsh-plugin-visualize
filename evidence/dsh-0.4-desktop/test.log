@@ -1,0 +1,75 @@
+$ vitest run "--reporter=dot"
+
+ RUN  v4.1.10 D:/work/dsh-plugin-visualize
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > renders a bound Slider as enabled
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+···············································································································································-·················-··························-···········································································································-··············stdout | tests/openui-inventory.spec.tsx > component inventory > reports the split by group, which must sum to 48
+Drawing (10): rendered Svg, G, Circle, Ellipse, Rect, Line, Path, Polyline, Polygon, SvgText; missing —
+Inputs (13): rendered Button, IconButton, Pressable, Input, TextArea, Select, SegmentedControl, Slider, Checkbox, RadioGroup, DatePicker, Timer, Form; missing —
+Layout (9): rendered Col, Row, Box, Grid, Card, Carousel, Popover, Divider, Spacer; missing —
+Media and data (4): rendered Image, Icon, Table, Chart; missing —
+Play (2): rendered Flashcard, Celebration; missing —
+Text (10): rendered Title, Text, Caption, Label, Badge, Link, List, ListItem, Quote, Code; missing —
+=== 48 / 48 rendered ===
+
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > leaves an unbound Slider read-only rather than pretending
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > re-evaluates OTHER components when the slider moves
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > keeps the program itself unchanged while state moves
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > turn cards view > shows the cards while the host folds
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > turn cards view > stays empty when the toolview card is already in view
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > turn tail draws both backends (P3-06) > draws a program card while the host folds (requirement 1)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > turn tail draws both backends (P3-06) > keeps HTML cards working alongside program cards (requirement 4)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > turn tail draws both backends (P3-06) > stays empty when the host does not fold, for either backend (requirement 2)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > one card, one state, either surface (requirement 3) > mounting the turn tail does not overwrite a stored value with the default
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > one card, one state, either surface (requirement 3) > an interaction in the turn tail is what the toolview would see
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/turn-cards.spec.tsx > one card, one state, either surface (requirement 3) > keeps two sessions apart on the turn tail
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+··················································································································································································································································································································································································································································································································································································································································stdout | tests/lint-adversarial.spec.ts > lintFragment on adversarial input > reports the slowest case
+slowest lint cases (ms): many </=749.6, deep template nesting=587.5, regex restart on /[ (Codex repro, scaled)=539.5, regex restart after ==348.1, many style attributes with unterminated comments=342.3
+
+·········
+
+ Test Files  48 passed (48)
+      Tests  942 passed | 4 skipped (946)
+   Start at  13:47:39
+   Duration  13.24s (transform 14.24s, setup 0ms, import 40.34s, tests 33.86s, environment 78.32s)

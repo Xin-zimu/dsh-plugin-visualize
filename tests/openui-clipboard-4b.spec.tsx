@@ -97,8 +97,7 @@ describe('2. no automatic path copies', () => {
 
 describe('3. the shown payload and the written payload are the same string', () => {
   it('renders the payload in full and writes exactly it', async () => {
-    // A newline inside a string literal is illegal: the language allows exactly
-    // one statement per physical line. The payload uses an escape-free form with
+    // A newline inside a string literal is illegal. The payload uses an escape-free form with
     // a space instead, and the newline case is covered by the parser's own tests.
     const payload = 'line one, line two with punctuation: (a) [b] {c}'
     const { host } = mount('root = Col([Button(' + q('Copy') + ', @CopyToClipboard(' + q(payload) + '))])')

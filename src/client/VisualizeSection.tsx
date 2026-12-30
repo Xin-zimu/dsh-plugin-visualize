@@ -3,7 +3,7 @@
  * card style picker and the user's style files.
  *
  * The style is the plugin's `style` config field, edited through the host's
- * own settings form for this entry (`ctx.configForms.get('dsh-visualize')`,
+ * own settings form for this entry (`ctx.configForms.get(ENTRY_ID)`,
  * backed by dsh-settings): a save lands in the profile's `cordis.patch.yml`
  * and the running plugin reads it on its next card, with no restart. Where
  * the host has no such form the page says where to set it by hand.
@@ -27,6 +27,10 @@ import type { StyleFilesView, StyleFileView } from '../style-files.ts'
 import { resolveTheme } from './theme.ts'
 import { useThemeTick } from './VisualizeCard.tsx'
 import { styleName, translator, type SettingsLang, type Translate } from './settings-locale.ts'
+
+/** The form namespace is the bundle entry id from cordis.patch.yml. */
+export const ENTRY_ID = 'dsh-visualize-unified'
+const PACKAGE_NAME = '@dsh-unified/visualize'
 
 /** The host's settings form for one plugin entry, as far as this page uses it. */
 export interface StyleForm {
@@ -77,10 +81,10 @@ const SECTION_CSS = `
 /** Install the page rules once per document. */
 function useSectionCss(): void {
   useEffect(() => {
-    const id = '@nagi-ovo/dsh-visualize/settings.css'
+    const id = `${PACKAGE_NAME}/settings.css`
     if (document.querySelector(`style[data-plugin-css="${id}"]`) !== null) return
     const tag = document.createElement('style')
-    tag.dataset.plugin = '@nagi-ovo/dsh-visualize'
+    tag.dataset.plugin = PACKAGE_NAME
     tag.dataset.pluginCss = id
     tag.textContent = SECTION_CSS
     document.head.append(tag)
@@ -344,8 +348,8 @@ function StylePicker({ form, t }: { form: StyleForm | undefined; t: Translate })
       {unavailable && (
         <div style={noticeStyle} role="note">
           <div style={{ fontWeight: 500 }}>{t('unavailableTitle')}</div>
-          <div>{t('unavailableBody', { path: '<DSH_HOME>/profiles/web/cordis.patch.yml' })}</div>
-          <pre style={codeStyle}>{`- id: dsh-visualize\n  name: "@nagi-ovo/dsh-visualize"\n  config:\n    style: ${selected}`}</pre>
+          <div>{t('unavailableBody', { path: '<DSH_HOME>/profiles/<profile>/cordis.patch.yml' })}</div>
+          <pre style={codeStyle}>{`- id: ${ENTRY_ID}\n  name: "${PACKAGE_NAME}"\n  config:\n    style: ${selected}`}</pre>
         </div>
       )}
       {!unavailable && snapshot.status === 'ready' && !snapshot.writable && (

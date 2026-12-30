@@ -2,7 +2,7 @@
  * Recursive-descent parser for openui-lang.
  *
  * Ported from dsh-intelligent-ui (`src/lang/parse.js`, MIT, see NOTICE). One
- * statement per line: `name = expression` or `$name = expression`. References
+ * assignment per statement: `name = expression` or `$name = expression`. References
  * resolve by name at evaluation time, so a statement may be used before it is
  * defined; this module only builds the AST.
  *
@@ -144,15 +144,21 @@ export function parseProgram(source: string): ParsedProgram {
   const statements: Statement[] = []
   const calls: CallSite[] = []
 
-  const lines: Token[][] = []
+  // A newline ends an assignment only outside delimiters. The lexer has
+  // already removed comments and kept quoted punctuation inside string tokens.
+  const groups: Token[][] = []
+  let depth = 0
   for (const token of lexed.tokens) {
     if (token.kind === 'eof') continue
-    const last = lines[lines.length - 1]
-    if (last !== undefined && last[0]!.line === token.line) last.push(token)
-    else lines.push([token])
+    const last = groups.at(-1)
+    if (last !== undefined && (depth > 0 || last.at(-1)!.line === token.line)) last.push(token)
+    else groups.push([token])
+    if (token.kind !== 'op') continue
+    if (token.value === '(' || token.value === '[' || token.value === '{') depth++
+    if (token.value === ')' || token.value === ']' || token.value === '}') depth = Math.max(0, depth - 1)
   }
 
-  for (const group of lines) parseStatement(group, statements, diagnostics, calls)
+  for (const group of groups) parseStatement(group, statements, diagnostics, calls)
 
   const rootName = statements.some(statement => !statement.state && statement.name === 'root') ? 'root' : undefined
   return {
@@ -165,8 +171,8 @@ export function parseProgram(source: string): ParsedProgram {
 }
 
 /**
- * Parse one physical line into at most one statement.
- * @param group - tokens of one line.
+ * Parse one assignment.
+ * @param group - tokens of one statement.
  * @param statements - output list, appended to.
  * @param diagnostics - output diagnostics, appended to.
  * @param calls - output call sites, appended to.
@@ -574,7 +580,7 @@ function parseArrayLiteral(cursor: Cursor, openToken: Token): Expr {
         severity: 'error',
         code: 'VZO125',
         line: openToken.line,
-message: `expected "]" to close the array — a statement must stay on one physical line`,
+        message: `expected "]" to close the array`,
       })
       return { t: 'arr', items }
     }

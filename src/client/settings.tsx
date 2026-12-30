@@ -15,10 +15,9 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { StyleFilesView, StyleFileView } from '../style-files.ts'
 import { STYLE_FILES_PATH } from '../style.ts'
 import { documentLang, settingsLang, type SettingsLang } from './settings-locale.ts'
-import { VisualizeSection, type StyleFilesClient, type StyleForm } from './VisualizeSection.tsx'
+import { ENTRY_ID, VisualizeSection, type StyleFilesClient, type StyleForm } from './VisualizeSection.tsx'
 
-/** The plugin's profile entry id, which names its settings form. */
-export const ENTRY_ID = 'dsh-visualize'
+export { ENTRY_ID }
 
 /** Section id in the settings dialog. */
 export const SECTION_ID = 'dsh-visualize'

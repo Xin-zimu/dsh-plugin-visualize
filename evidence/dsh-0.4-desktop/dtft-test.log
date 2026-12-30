@@ -1,0 +1,90 @@
+$ vitest run "--reporter=dot"
+
+ RUN  v4.1.10 D:/work/dsh-plugin-visualize
+
+·························································-···········································································-···································-··············································································································-···········································stdout | tests/openui-inventory.spec.tsx > component inventory > reports the split by group, which must sum to 48
+Drawing (10): rendered Svg, G, Circle, Ellipse, Rect, Line, Path, Polyline, Polygon, SvgText; missing —
+Inputs (13): rendered Button, IconButton, Pressable, Input, TextArea, Select, SegmentedControl, Slider, Checkbox, RadioGroup, DatePicker, Timer, Form; missing —
+Layout (9): rendered Col, Row, Box, Grid, Card, Carousel, Popover, Divider, Spacer; missing —
+Media and data (4): rendered Image, Icon, Table, Chart; missing —
+Play (2): rendered Flashcard, Celebration; missing —
+Text (10): rendered Title, Text, Caption, Label, Badge, Link, List, ListItem, Quote, Code; missing —
+=== 48 / 48 rendered ===
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > renders a bound Slider as enabled
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > leaves an unbound Slider read-only rather than pretending
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > re-evaluates OTHER components when the slider moves
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > keeps the program itself unchanged while state moves
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-card.spec.tsx > openui renderer > reports a parse failure rather than throwing
+div: `key` is not a prop. Trying to access it will result in `undefined` being returned. If you need to access the same value within the child component, you should pass it as a different prop. (https://react.dev/link/special-props)
+
+··················································································································································································································································································································································································································································································································································x·····················································································stdout | tests/lint-adversarial.spec.ts > lintFragment on adversarial input > reports the slowest case
+slowest lint cases (ms): many </=493.4, deep template nesting=417.8, regex restart on /[ (Codex repro, scaled)=326.3, many script blocks with unterminated comments=208.2, realistic cards=205.7
+
+·········
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/openui-card.spec.tsx > openui renderer > reports a parse failure rather than throwing
+AssertionError: expected { …(10) } to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  style={
+    {
+      "alignItems": "stretch",
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 12,
+      "minWidth": 0,
+    }
+  }
+>
+  <div
+    style={
+      {
+        "color": "var(--foreground)",
+        "fontSize": "1rem",
+        "fontWeight": 600,
+        "letterSpacing": "-0.01em",
+      }
+    }
+  >
+    x
+  </div>
+</div>
+
+ ❯ tests/openui-card.spec.tsx:92:18
+     90|   it('reports a parse failure rather than throwing', () => {
+     91|     const { node, error } = renderProgram('root = Col([\n  Title("x")\…
+     92|     expect(node).toBeNull()
+       |                  ^
+     93|     expect(error).toMatch(/expected "\]"/u)
+     94|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 47 passed (48)
+      Tests  1 failed | 944 passed | 4 skipped (949)
+   Start at  14:12:38
+   Duration  8.62s (transform 7.93s, setup 0ms, import 23.41s, tests 19.14s, environment 43.45s)
+
+[ELIFECYCLE] Test failed. See above for more details.

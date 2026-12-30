@@ -6,7 +6,7 @@
  * reader's work-details mode folds (the default). A visualization is the
  * turn's output rather than its process, so this re-shows the turn's cards on
  * the turn tail, the seat the host's own deliverables use for the same
- * reason. The toolview card stays inside the fold as the call's own record.
+ * reason. A visible toolview takes precedence over its turn-tail copy.
  *
  * The cards come from a state-only Conversation Definition that collects each
  * successful `visualize` result's persisted meta per turn; nothing here reads
@@ -31,6 +31,7 @@ import { Frame, type VisualizePromptInjected } from './VisualizeCard.tsx'
 import { liveStyle } from './style.ts'
 import { OpenUICard, stateKeyFor } from './OpenUICard.tsx'
 import { cardStateKey } from './card-state.ts'
+import { toolCardKey, useVisibleToolCards } from './tool-card-visibility.tsx'
 
 /** Definition kind and Turn data key; namespaced by package to stay unique. */
 export const TURN_CARDS_KEY = 'dsh-visualize'
@@ -260,9 +261,7 @@ function TurnTailCard({ card, session, prompt }: {
       />
     )
   }
-  // A distinct height token: the toolview frame for the same call may be
-  // mounted too (an opened fold) and reports under the bare call id. Both
-  // share the card's saved state.
+  // A hidden toolview can remain mounted. Its height reports use the bare call id.
   return (
     <Frame
       key={card.callId}
@@ -283,7 +282,8 @@ function TurnTailCard({ card, session, prompt }: {
  */
 export function TurnCards({ turn, seq, useVisualizeFolds, visualizePrompt, visualizeSession }: PropsRuntime<'conversation.chat.turnTail'> & TurnCardsInjected) {
   const folds = useVisualizeFolds(value => value)
-  const cards = cardsBefore(turn, seq)
+  const visible = useVisibleToolCards()
+  const cards = cardsBefore(turn, seq).filter(card => !visible.has(toolCardKey(visualizeSession, card.callId)))
   if (!folds || cards.length === 0) return null
   return (
     <div style={listStyle}>

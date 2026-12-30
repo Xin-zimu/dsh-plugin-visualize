@@ -87,8 +87,15 @@ describe('openui renderer', () => {
     expect(error).toBeUndefined()
   })
 
-  it('reports a parse failure rather than throwing', () => {
+  it('renders a multiline card with the same structure as its single-line form', () => {
     const { node, error } = renderProgram('root = Col([\n  Title("x")\n])')
+    expect(error).toBeUndefined()
+    const single = renderProgram('root = Col([Title("x")])')
+    expect(renderToStaticMarkup(node as never)).toBe(renderToStaticMarkup(single.node as never))
+  })
+
+  it('reports a parse failure rather than throwing', () => {
+    const { node, error } = renderProgram('root = Col([\n  Title("x")')
     expect(node).toBeNull()
     expect(error).toMatch(/expected "\]"/u)
   })

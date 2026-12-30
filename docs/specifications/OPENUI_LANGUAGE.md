@@ -8,8 +8,8 @@ so this file and the tables cannot drift.
 
 ## Shape
 
-One statement per physical line. A statement never continues onto the next, so
-a long array stays on one line.
+Start each assignment on a new line. A newline inside parentheses, brackets
+or braces continues the expression. Strings stay on a single physical line.
 
 ```text
 name = expression          // a computed value

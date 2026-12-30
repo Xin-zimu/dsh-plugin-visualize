@@ -7,17 +7,70 @@ to the history. If you are an agent starting work, read this first.
 
 ## 1. Current version
 
+**2026-12-30 GitHub update.** The owner requested a push to `origin/main`
+before further work on the DTFT presentation. The remote and local heads
+both started at `ff8bab7`. The December changes include the DSH 0.4.0-rc.1
+dependency update, settings fix, card visibility and multiline parsing.
+The latest local run reported 946 passed, four symlink skips and zero
+failures. The [desktop record](evidence/dsh-0.4-desktop/README.md) includes
+the build hashes and test output. Local absolute project paths in the logs
+were replaced with `D:/work/dsh-plugin-visualize` for publication.
+
+**2026-12-30 DTFT follow-up.** OpenUI now groups multiline expressions
+inside delimiters. The original 36-line tool input produced one card in
+an isolated replay of the installed desktop bundles. Typecheck and build
+exited 0. The first full run exposed an obsolete renderer expectation.
+After updating it the suite reported 946 passed, four skips, zero failures.
+See [desktop evidence](evidence/dsh-0.4-desktop/README.md) for the original
+failure, replay limitations and backup. No live resend or release.
+
+**2026-12-30 follow-up.** Settled tool cards now suppress the matching
+turn-tail copy while visible. Both new regression cases failed before the
+fix and all 28 turn-card tests passed afterward. Typecheck and build
+exited 0. Full suite 944 passed, four symlink skips, zero failures.
+Desktop 0.4.0-rc.1 loaded the updated local build. Native window checks
+showed one card per call when expanded and collapsed in both timing modes.
+Original preferences restored. The bsk probe remained blocked at G0.
+See [desktop evidence](evidence/dsh-0.4-desktop/README.md) for the
+commands, hashes, rollback copy and observed counts.
+
+**2026-12-30 desktop update.** DSH 0.4.0-rc.1 and React 19.3.1 are
+now the development baseline. Frozen install, typecheck and build exited 0.
+Vitest reported 942 passes and four symlink skips. The desktop profile
+loads the new local build. The native desktop test confirmed style saving
+and two visible copies when the tool list is expanded in either timing mode.
+Original preferences restored. The bsk smoke probe reported BLOCKED at G0.
+See [desktop results](evidence/dsh-0.4-desktop/README.md) for the backup,
+hashes, commands, logs and observations. No release.
+
+**2026-12-29 review update.** The installed desktop is now 0.4.0-rc.1. The
+desktop profile still has the local 0.1.1 package, but its bundle list and
+patch have no activation entry. The table below records the November deployment.
+See [the current audit](evidence/dsh-0.4.0-rc.1-review.md) for commands,
+outputs, the isolated dependency setup and the proposed changes. Both type
+checks exited 0. Vitest reported 942 passed, 4 symlink skips, 0 failures.
+The desktop CLI refused the desktop config dump. No product, profile or
+release changes during the initial audit. Open questions for live testing include activation and
+whether deferred folding duplicates the latest card.
+
+**Follow-up.** Fixed the settings namespace and manual YAML example to match
+the unified bundle. The settings spec went from 11 passed and 2 failed to
+13 passed. Both tsc checks and the isolated tsdown build exited 0. Vitest
+with the desktop conversation bundle reported 942 passed and 4 skips.
+The [audit](evidence/dsh-0.4.0-rc.1-review.md) records the commands, build
+hash and React act warnings. Desktop activation and saving remain untested.
+
 | Field | Value |
 | --- | --- |
 | Package | `@dsh-unified/visualize` |
 | Version | `0.1.1` — **released 2026-11-06**, tag `v0.1.1` at `50b6b54` (not moved) |
 | Branch | `main` |
-| **Pushed** | `origin/main` = this round's docs/evidence commit (Session 36, 2026-11-08); Task-7 `bd67b65` is its parent. Tag `v0.1.1` = `50b6b54`, not moved; no release. |
+| **Pushed** | See the December GitHub update above. The November baseline was `ff8bab7`. |
 | HEAD | see `git log -1` |
 | Upstream baseline | dsh-visualize `cf6b3a3`, dsh-intelligent-ui `0b08749`, open-intelligent-ui `16ef264` |
-| **Installed DSH host** | **0.2.2-rc.1** (`@deepseek-ai/dsh-desktop`). The desktop CLI reports 0.2.2-rc.1; the **global `dsh` on PATH is 0.2.1-rc.5** and is not the host under test |
-| **Daily profile** | `~/.dsh/profiles/desktop` now loads this repo (`@dsh-unified/visualize` 0.1.1, `file:` install; bundle `B03974D7…` = repo build; skill/charts/example assets = repo). Installed **2026-11-08**; owner-confirmed normal after restart. Transcript: `evidence/daily-trial-2026-11-08/01-installed-state.txt` |
-| **Plugin compile baseline** | **0.2.2-rc.1** (devDeps + cordis 4.1.0), bumped in Stage 7C. The 0.2.2-rc.1 npm packages do ship `.d.ts`; the earlier "no types" claim came from an asar extraction that omits them |
+| **Installed DSH host** | Desktop CLI **0.4.0-rc.1**. Global `dsh` on PATH **0.2.1-rc.5**. |
+| **Daily profile** | `~/.dsh/profiles/desktop` uses the local `@dsh-unified/visualize` 0.1.1 package. The December client bundle starts with `A9A1F565…`. See `evidence/dsh-0.4-desktop/README.md`. |
+| **Plugin compile baseline** | DSH **0.4.0-rc.1**, Cordis 4.3.0, React 19.3.1. |
 
 ## 2. Current stage
 

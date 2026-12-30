@@ -2,8 +2,8 @@
  * Lexer for the openui-lang subset this build ships.
  *
  * Ported from dsh-intelligent-ui (`src/lang/tokenize.js`, MIT, see NOTICE).
- * The language is line oriented: the parser groups these tokens by source line,
- * so every statement is exactly one physical line. `//` starts a comment that
+ * The parser uses source lines and delimiter depth to group statements.
+ * `//` starts a comment that
  * runs to the end of the line. The lexer never throws; anything it cannot read
  * becomes a located diagnostic and is skipped.
  *

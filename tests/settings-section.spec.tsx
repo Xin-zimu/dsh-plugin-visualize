@@ -140,6 +140,8 @@ describe('style picker', () => {
       const root = await render(form)
       expect(radios(root).every(radio => radio.disabled)).toBe(true)
       expect(root.textContent).toContain('cordis.patch.yml')
+      expect(root.querySelector('pre')?.textContent).toContain('id: dsh-visualize-unified')
+      expect(root.querySelector('pre')?.textContent).toContain('name: "@dsh-unified/visualize"')
       expect(root.querySelector('pre')?.textContent).toContain('style: paper')
       document.body.innerHTML = ''
     }
@@ -211,13 +213,17 @@ describe('settings registration', () => {
   it('adds a 可视化 page to the settings dialog with the host form', () => {
     const { form } = fakeForm()
     const locale = { getSnapshot: () => ({ active: 'zh' }), subscribe: () => () => {} }
-    const { ctx, registered } = client({ locale, configForms: { get: (id: string) => id === 'dsh-visualize' ? form : undefined } }, true)
+    const unavailable = fakeForm({ status: 'unavailable', value: undefined }).form
+    const configForms = { get: (id: string) => id === 'dsh-visualize-unified' ? form : unavailable }
+    const { ctx, registered } = client({ locale, configForms }, true)
     registerSettingsSection(ctx)
     expect(registered).toHaveLength(1)
     const options = registered[0]!.options
     expect(options).toMatchObject({ name: 'settings.section', id: 'dsh-visualize' })
     expect((options.label as () => string)()).toBe('可视化')
-    expect((options.inject as () => { form: unknown; hooks: unknown })()).toMatchObject({ form, hooks: { locale } })
+    const injected = (options.inject as () => { form: StyleForm; hooks: unknown })()
+    expect(injected.form).toBe(form)
+    expect(injected.hooks).toEqual({ locale })
   })
 
   it('labels the page in English for an English host, and without a form or locale service still registers', () => {

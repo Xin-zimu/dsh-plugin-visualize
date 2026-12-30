@@ -994,8 +994,8 @@ export function languageReference(): string {
 
   return `## openui-lang
 
-One statement per physical line: \`name = expression\`, or \`$name = expression\`
-for state. Statements never span lines, so a long array stays on one line.
+Start each assignment on its own line: \`name = expression\`, or \`$name = expression\`
+for state. Calls, arrays and objects may span lines inside their delimiters.
 \`root = Col([...])\` is the entry point. Arguments are positional.
 
 ${componentText}

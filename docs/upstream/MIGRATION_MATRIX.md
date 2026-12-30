@@ -52,7 +52,7 @@ in `evidence/`.
 | Upstream file | Fork location | How | Status |
 | --- | --- | --- | --- |
 | `src/lang/tokenize.js` | `src/backends/openui/tokenize.ts` | ported — diagnostics given codes | verified (differential: `evidence/phase-2/differential.json`) |
-| `src/lang/parse.js` | `src/backends/openui/parse.ts` | ported — typed AST, call collection | verified (`tests/core.spec.ts` parse cases) |
+| `src/lang/parse.js` | `src/backends/openui/parse.ts` | adapted — typed AST, call collection, multiline expressions inside delimiters | `tests/core.spec.ts` parse cases |
 | `src/lang/signatures.js` | `src/backends/openui/signatures.ts` | generated from the upstream module — 48 components / 73 functions, names and order identical | verified (`tests/openui-signatures.spec.ts`) |
 | `src/lang/evaluate.js` | `src/backends/openui/evaluate.ts` | ported — lazy resolution, cycles as diagnostics, stateDefaults independent of caller state | verified (`tests/openui-evaluate.spec.ts`, 25 tests) |
 | `src/lang/functions.js` | `src/backends/openui/functions.ts` | ported — 72 implementations, every upstream quirk kept and commented | verified (`tests/openui-functions.spec.ts`, 64 tests) |

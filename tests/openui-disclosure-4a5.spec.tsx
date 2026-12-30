@@ -69,8 +69,7 @@ function attrOf(html: string, selector: string, name: string): string | null {
 
 describe('the drawing group renders, and renders what was asked for', () => {
   it('draws every one of the ten primitives into an Svg', () => {
-    // One statement per physical line is a language rule, so the children are
-    // one real line in the program even though the source wraps here.
+    // Keep the children on one line in the program even though the fixture wraps here.
     const html = draw(
       'root = Col([Svg([G([Circle(20, 20, 10, "info", "ink", 2)], "translate(4 4)"), '
       + 'Ellipse(60, 20, 14, 8), Rect(0, 40, 30, 20, "ink", "none", 1, 0.5, 3), '

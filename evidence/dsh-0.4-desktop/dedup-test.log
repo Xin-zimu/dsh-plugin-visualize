@@ -1,0 +1,40 @@
+$ vitest run "--reporter=dot"
+
+ RUN  v4.1.10 D:/work/dsh-plugin-visualize
+
+·············································································································································-·················-····················-······························································-·····································stdout | tests/openui-inventory.spec.tsx > component inventory > reports the split by group, which must sum to 48
+Drawing (10): rendered Svg, G, Circle, Ellipse, Rect, Line, Path, Polyline, Polygon, SvgText; missing —
+Inputs (13): rendered Button, IconButton, Pressable, Input, TextArea, Select, SegmentedControl, Slider, Checkbox, RadioGroup, DatePicker, Timer, Form; missing —
+Layout (9): rendered Col, Row, Box, Grid, Card, Carousel, Popover, Divider, Spacer; missing —
+Media and data (4): rendered Image, Icon, Table, Chart; missing —
+Play (2): rendered Flashcard, Celebration; missing —
+Text (10): rendered Title, Text, Caption, Label, Badge, Link, List, ListItem, Quote, Code; missing —
+=== 48 / 48 rendered ===
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > renders a bound Slider as enabled
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > leaves an unbound Slider read-only rather than pretending
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > re-evaluates OTHER components when the slider moves
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+stderr | tests/openui-interaction.spec.tsx > $state interaction loop > keeps the program itself unchanged while state moves
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+··················································································································································································································································································································································································································································································································································································································································································stdout | tests/lint-adversarial.spec.ts > lintFragment on adversarial input > reports the slowest case
+slowest lint cases (ms): many </=738.4, deep template nesting=415.8, many style attributes with unterminated comments=403.8, many script blocks with line comments on one line=381.2, many method-like fetch() {=371.8
+
+·········
+
+ Test Files  48 passed (48)
+      Tests  944 passed | 4 skipped (948)
+   Start at  14:01:39
+   Duration  11.75s (transform 12.86s, setup 0ms, import 34.11s, tests 30.11s, environment 48.36s)

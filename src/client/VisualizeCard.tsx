@@ -48,6 +48,7 @@ import {
   type OpenUIMeta, type VisualizeMeta,
 } from '../fragment.ts'
 import { OpenUICard, stateKeyFor } from './OpenUICard.tsx'
+import { ToolCard } from './tool-card-visibility.tsx'
 import { buildFrameDoc, HEIGHT_MESSAGE_TYPE, type FrameVariant } from '../shell.ts'
 import { PROMPT_INTERVAL_MS, readerIsInFrame, readPromptMessage, type PromptSink } from './prompt-bridge.ts'
 import { buildWindowDoc, FRAME_SANDBOX } from '../window-doc.ts'
@@ -597,10 +598,12 @@ export function VisualizeCard({ callId, block, visualizePrompt, visualizeSession
     ?? (visualizeMetaFrom(block.meta) === undefined ? openuiMetaFromArgs(argsRaw) : undefined)
   if (program !== undefined) {
     return (
-      <OpenUICard
-        meta={{ ...program, style: program.style ?? liveStyle() }}
-        stateKey={stateKeyFor(program, visualizeSession, callId)}
-      />
+      <ToolCard session={visualizeSession} callId={callId}>
+        <OpenUICard
+          meta={{ ...program, style: program.style ?? liveStyle() }}
+          stateKey={stateKeyFor(program, visualizeSession, callId)}
+        />
+      </ToolCard>
     )
   }
   const persisted = visualizeMetaFrom(block.meta)
@@ -612,7 +615,11 @@ export function VisualizeCard({ callId, block, visualizePrompt, visualizeSession
     // show the durable result text instead of guessing at markup.
     return <div style={headerStyle}>{firstResultLine(block.content)}</div>
   }
-  return <Frame meta={meta} callId={callId} prompt={visualizePrompt} stateKey={cardStateKey(visualizeSession, meta.path, callId)} />
+  return (
+    <ToolCard session={visualizeSession} callId={callId}>
+      <Frame meta={meta} callId={callId} prompt={visualizePrompt} stateKey={cardStateKey(visualizeSession, meta.path, callId)} />
+    </ToolCard>
+  )
 }
 
 /** Props a slot registration injects so cards can reach their session. */

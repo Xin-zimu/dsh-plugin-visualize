@@ -155,10 +155,25 @@ describe('dispatcher', () => {
 describe('openui backend validation', () => {
   const openui = openuiBackend()
 
-  it('reports a multi-line statement with a located error', () => {
+  it('keeps nested calls and arrays together across lines and preserves the next assignment', () => {
+    const source = [
+      'root = Col([',
+      '  Title("DTFT [x] // example"), // ]',
+      '  Card([',
+      '    Text(label)',
+      '  ])',
+      '])',
+      'label = "frequency"',
+    ].join('\n')
+    const result = dispatch(registry, { backend: 'openui', source }, LIMITS)
+    expect(result.source).toBe(source)
+    expect(result.descriptor.payload).toMatchObject({ program: source })
+  })
+
+  it('reports an unclosed multi-line array with a located error', () => {
     const report = openui.validate({
       backend: 'openui', title: 'T', mode: 'inline',
-      source: 'root = Col([\n  Title("x")\n])',
+      source: 'root = Col([\n  Title("x")',
     }, LIMITS)
     expect(report.errors.length).toBeGreaterThan(0)
     // The location is a field, not part of the message: a message that embeds

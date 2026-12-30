@@ -25,8 +25,7 @@ import { cardStateKey, cardStates, resetCardStates, STORAGE_PREFIX, type StateSt
 import { openuiStateKey } from '../src/client/openui-state.ts'
 import type { OpenUIMeta } from '../src/fragment.ts'
 
-// One statement per physical line: the language has no line continuation, so a
-// multi-line `Col([...])` is a parse error rather than a layout choice.
+// Keep the action fixture compact with one assignment per line.
 const PROGRAM = [
   '$count = 3',
   '$step = 1',
