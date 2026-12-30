@@ -1,0 +1,243 @@
+<!-- KaTeX 0.16.29, output: mathml. Each annotation contains its LaTeX source. -->
+<section id="dtft" lang="zh-CN" data-viz-keep>
+  <style>
+    #dtft { --time: var(--viz-series-3); --freq: var(--viz-series-1); --mark: var(--viz-series-2); font-variant-numeric: tabular-nums; }
+    #dtft header, #dtft .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    #dtft h2 { font-size: 1.24em; font-weight: 650; margin: 0; }
+    #dtft .equation { padding: 10px 0; font-size: clamp(15px, 3.4vw, 22px); line-height: normal; }
+    #dtft .katex { display: block; }
+    #dtft math { margin: 0 auto; }
+    #dtft .equation:has(mfrac) { font-size: clamp(14px, 3.4vw, 20px); }
+    #dtft .params { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 18px; padding: 12px; background: color-mix(in srgb, var(--foreground) 4%, transparent); border-radius: 10px; }
+    #dtft label { display: block; font-size: 13px; }
+    #dtft input, #dtft select { width: 100%; height: 30px; margin: 2px 0 0; accent-color: var(--freq); }
+    #dtft select, #dtft button { color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: 6px; font: inherit; padding: 3px 9px; }
+    #dtft button { cursor: pointer; font-size: 13px; }
+    #dtft button[aria-pressed=true] { color: var(--freq); border-color: var(--freq); background: color-mix(in srgb, var(--freq) 8%, transparent); }
+    #dtft output { font-weight: 600; font-family: var(--font-mono); }
+    #dtft .plot { margin-top: 12px; }
+    #dtft .heading { font-weight: 620; }
+    #dtft .time { color: var(--time); }
+    #dtft .frequency { color: var(--freq); }
+    #dtft svg { width: 100%; display: block; overflow: visible; }
+    #dtft svg text { font: 13px var(--font-sans); fill: var(--foreground); }
+    #dtft-spectrum { cursor: crosshair; touch-action: pan-y; }
+    #dtft .grid { stroke: var(--border); }
+    #dtft .axis { stroke: var(--viz-axis); }
+    #dtft .cursor { stroke: var(--mark); stroke-dasharray: 4 3; }
+    #dtft .probe { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+    #dtft .values { font-size: 13px; display: flex; gap: 14px; }
+    #dtft .note { margin: 6px 0; font-size: 13px; line-height: 1.55; }
+    #dtft details { border-top: 1px solid var(--border); padding: 8px 0; }
+    #dtft summary { cursor: pointer; font-size: 13px; }
+    @media (max-width: 580px) {
+      #dtft .params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #dtft .probe { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+  <header>
+    <h2>离散时间傅里叶变换 · DTFT</h2>
+    <button type="button" id="dtft-reset">重置参数</button>
+  </header>
+  <div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi></mrow></msup><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mo>−</mo><mi mathvariant="normal">∞</mi></mrow><mi mathvariant="normal">∞</mi></munderover><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>j</mi><mi>ω</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n}</annotation></semantics></math></span></div>
+  <div class="params">
+    <label><span class="row">样本数 N <output data-viz-out="count"></output></span>
+      <input aria-label="样本数" name="count" type="range" min="4" max="64" step="1" value="16">
+    </label>
+    <label><span class="row">频率 ω₀ <output data-viz-out="tone"></output></span>
+      <input aria-label="余弦频率" name="tone" type="range" min="0" max="1" step="0.01" value="0.35">
+    </label>
+    <label><span class="row">延迟 d <output data-viz-out="delay"></output></span>
+      <input aria-label="延迟样本数" name="delay" type="range" min="0" max="16" step="1" value="0">
+    </label>
+    <label>窗函数
+      <select name="window"><option value="rect">矩形窗</option><option value="hann">汉宁窗</option></select>
+    </label>
+  </div>
+  <div class="plot">
+    <div class="row"><span class="heading time">时域 · x[n]</span><span class="text-small">窗外样本为 0</span></div>
+    <svg id="dtft-time" role="img" aria-label="离散时间序列" height="154"></svg>
+  </div>
+  <div class="plot">
+    <div class="row">
+      <span class="heading frequency">频域 · <span data-viz-out="spectrum"></span></span>
+      <div>
+        <button type="button" id="dtft-mag" aria-pressed="true">幅度</button>
+        <button type="button" id="dtft-phase" aria-pressed="false">相位</button>
+      </div>
+    </div>
+    <svg id="dtft-spectrum" role="img" aria-label="连续频谱，点击或拖动定位频率" height="188"></svg>
+  </div>
+  <div class="probe">
+    <label><span class="row">频率游标 ω <output data-viz-out="cursor"></output></span>
+      <input aria-label="频率游标" name="cursor" type="range" min="-1" max="1" step="0.01" value="0.35">
+    </label>
+    <div class="values">
+      <span>幅度 <output data-viz-out="amplitude"></output></span>
+      <span>相位 <output data-viz-out="angle"></output></span>
+    </div>
+  </div>
+  <p class="note" data-viz-out="hint"></p>
+  <details>
+    <summary>信号模型与逆变换</summary>
+    <div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>w</mi><mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mi>d</mi><mo stretchy="false">]</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x[n]=w[n-d]\cos(\omega_0(n-d))</annotation></semantics></math></span></div>
+    <p class="note">窗函数保留从 d 开始的 N 个样本。频谱以 2π 为周期，取一个周期积分即可恢复每个样本。</p>
+    <div class="equation"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>π</mi></mrow><mi>π</mi></msubsup><mi>X</mi><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi></mrow></msup><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mi>j</mi><mi>ω</mi><mi>n</mi></mrow></msup><mtext> </mtext><mi>d</mi><mi>ω</mi></mrow><annotation encoding="application/x-tex">x[n]=\frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\omega})e^{j\omega n}\,d\omega</annotation></semantics></math></span></div>
+  </details>
+  <script>
+    (() => {
+      const root = document.getElementById('dtft')
+      const time = root.querySelector('#dtft-time')
+      const spectrum = root.querySelector('#dtft-spectrum')
+      const magnitude = root.querySelector('#dtft-mag')
+      const phase = root.querySelector('#dtft-phase')
+      const pi = Math.PI
+      const decimals = value => value.toFixed(2).replace(/\.?0+$/, '')
+      const frequency = value => {
+        if (Math.abs(value) < 0.005) return '0'
+        if (value === 1) return 'π'
+        if (value === -1) return '−π'
+        return decimals(value).replace('-', '−') + 'π'
+      }
+      const width = svg => Math.max(260, svg.clientWidth || 600)
+      const line = (x1, y1, x2, y2, type) =>
+        '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="' + type + '"/>'
+      const tick = (x, y, text, anchor = 'middle') =>
+        '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + text + '</text>'
+      const dot = (x, y, radius, color) =>
+        '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" fill="' + color + '"/>'
+
+      function samples(p) {
+        return Array.from({ length: p.count }, (_, i) => {
+          const weight = p.window === 'hann' ? 0.5 - 0.5 * Math.cos(2 * pi * i / (p.count - 1)) : 1
+          return weight * Math.cos(pi * p.tone * i)
+        })
+      }
+
+      function transform(signal, delay, omega) {
+        let real = 0, imaginary = 0
+        signal.forEach((value, i) => {
+          const angle = omega * (i + delay)
+          real += value * Math.cos(angle)
+          imaginary -= value * Math.sin(angle)
+        })
+        const amplitude = Math.hypot(real, imaginary)
+        return { amplitude, angle: amplitude < 1e-8 ? null : Math.atan2(imaginary, real) }
+      }
+
+      function drawTime(signal, delay) {
+        const w = width(time)
+        const end = Math.max(20, Math.ceil((delay + signal.length) / 5) * 5)
+        const x = n => 32 + (w - 55) * n / end
+        const y = value => 65 - 52 * value
+        let marks = ''
+        for (const value of [-1, 0, 1]) {
+          marks += line(x(0), y(value), x(end), y(value), value === 0 ? 'axis' : 'grid')
+          marks += tick(24, y(value) + 4, value === -1 ? '−1' : value, 'end')
+        }
+        const step = end <= 25 ? 5 : end <= 50 ? 10 : 20
+        for (let n = 0; n <= end; n += step) {
+          marks += tick(x(n), 142, n)
+        }
+        marks += tick(w - 3, 69, 'n', 'end')
+        for (let n = 0; n < end; n++) {
+          const value = signal[n - delay] ?? 0
+          const active = n >= delay && n < delay + signal.length
+          const color = active ? 'var(--time)' : 'var(--viz-axis)'
+          marks += '<path stroke="' + color + '" stroke-width="1.7" d="M' + x(n) + ' 65V' + y(value) + '"/>'
+          marks += dot(x(n), y(value), active ? Math.min(3.5, (w - 55) / end * 0.34) : 1.6, color)
+        }
+        time.innerHTML = marks
+      }
+
+      function drawSpectrum(p, signal, probe) {
+        const w = width(spectrum)
+        const phaseMode = phase.getAttribute('aria-pressed') === 'true'
+        const x = f => 35 + (w - 53) * (f + 1) / 2
+        // Keep the same scale when switching windows or moving the cursor.
+        const peak = p.tone === 0 || p.tone === 1 ? p.count : Math.ceil(p.count * 0.65)
+        const values = Array.from({ length: 721 }, (_, i) => transform(signal, p.delay, pi * (i / 360 - 1)))
+        const limit = Math.max(peak, Math.ceil(Math.max(probe.amplitude, ...values.map(value => value.amplitude))))
+        const y = value => phaseMode ? 79 - 66 * value / pi : 145 - 132 * value / limit
+        let marks = ''
+        for (const value of phaseMode ? [-pi, 0, pi] : [0, limit / 2, limit]) {
+          marks += line(x(-1), y(value), x(1), y(value), value === 0 ? 'axis' : 'grid')
+          marks += tick(27, y(value) + 4, phaseMode ? frequency(value / pi) : value, 'end')
+        }
+        for (const f of [-1, -0.5, 0, 0.5, 1]) {
+          marks += line(x(f), 13, x(f), 145, 'grid')
+          marks += tick(x(f), 165, frequency(f))
+        }
+        marks += tick(w - 3, 184, 'ω', 'end')
+        let curve = '', previous = null
+        for (let i = 0; i <= 720; i++) {
+          const f = i / 360 - 1
+          const value = values[i]
+          const v = phaseMode ? value.angle : value.amplitude
+          if (v === null) { previous = null; continue }
+          const start = previous === null || (phaseMode && Math.abs(v - previous) > pi)
+          curve += (start ? 'M' : 'L') + x(f).toFixed(2) + ' ' + y(v).toFixed(2)
+          previous = v
+        }
+        if (!phaseMode) {
+          const area = curve + 'L' + x(1) + ' 145H' + x(-1) + 'Z'
+          marks += '<path d="' + area + '" fill="var(--freq)" opacity=".09"/>'
+        }
+        marks += '<path d="' + curve + '" stroke="var(--freq)" stroke-width="2" fill="none" stroke-linejoin="round"/>'
+        marks += line(x(p.cursor), 13, x(p.cursor), 145, 'cursor')
+        const value = phaseMode ? probe.angle : probe.amplitude
+        if (value !== null) marks += dot(x(p.cursor), y(value), 4, 'var(--mark)')
+        spectrum.innerHTML = marks
+        return phaseMode
+      }
+
+      const render = dshViz.bind(root, p => {
+        const signal = samples(p)
+        const probe = transform(signal, p.delay, p.cursor * pi)
+        drawTime(signal, p.delay)
+        const phaseMode = drawSpectrum(p, signal, probe)
+        return {
+          count: p.count, tone: frequency(p.tone), delay: p.delay, cursor: frequency(p.cursor),
+          amplitude: probe.amplitude.toFixed(3), angle: probe.angle === null ? '未定义' : frequency(probe.angle / pi),
+          spectrum: phaseMode ? '相位谱' : '幅度谱',
+          hint: phaseMode ? '每延迟一个样本，相位就减去 ω，幅度保持不变。相位在 ±π 处折返。'
+            : p.window === 'hann' ? '汉宁窗压低旁瓣，主瓣变宽。切回矩形窗观察差异。'
+            : '增大 N，频谱主瓣变窄。调节 ω₀，观察正负频率两侧的峰如何移动。'
+        }
+      })
+      function showPhase(enabled) {
+        phase.setAttribute('aria-pressed', String(enabled))
+        magnitude.setAttribute('aria-pressed', String(!enabled))
+        dshViz.state.set('phase', enabled)
+        render(true)
+      }
+      if (dshViz.state.get('phase', false)) showPhase(true)
+      phase.addEventListener('click', () => showPhase(true))
+      magnitude.addEventListener('click', () => showPhase(false))
+      const cursor = root.querySelector('[name="cursor"]')
+      function moveCursor(event) {
+        const offset = event.clientX - spectrum.getBoundingClientRect().left
+        const frequency = 2 * (offset - 35) / (width(spectrum) - 53) - 1
+        const next = Math.max(-1, Math.min(1, frequency)).toFixed(2)
+        if (Number(cursor.value) === Number(next)) return
+        cursor.value = next
+        cursor.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+      spectrum.addEventListener('pointerdown', event => {
+        spectrum.setPointerCapture(event.pointerId)
+        moveCursor(event)
+      })
+      spectrum.addEventListener('pointermove', event => {
+        if (spectrum.hasPointerCapture(event.pointerId)) moveCursor(event)
+      })
+      root.querySelector('#dtft-reset').addEventListener('click', () => {
+        root.querySelectorAll('input,select').forEach(field => {
+          field.value = field.tagName === 'SELECT' ? 'rect' : field.defaultValue
+          field.dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        showPhase(false)
+      })
+      new ResizeObserver(() => render(true)).observe(root)
+    })()
+  </script>
+</section>

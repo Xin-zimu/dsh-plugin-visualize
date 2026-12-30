@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 D:/Deepseek WorkSpace/dsh-plugin-visualize
+
+···················
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  17:22:39
+   Duration  1.22s (transform 119ms, setup 0ms, import 442ms, tests 359ms, environment 428ms)

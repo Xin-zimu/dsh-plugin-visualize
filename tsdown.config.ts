@@ -36,8 +36,20 @@ const PLATFORM_MODULES = [
 /** Externals resolved from the loader module table. */
 const CLIENT_EXTERNALS: readonly string[] = [...PLATFORM_MODULES, '@deepseek-ai/dsh-client-runtime/client']
 
+// Keep the renderer as script text for the sandbox. The node build imports
+// the shell's resource allowlist and tree-shakes the unused renderer.
+const frameSource = {
+  name: 'katex-frame-source',
+  load(id: string) {
+    if (id.endsWith('katex.min.js?raw')) {
+      return { code: readFileSync(id.slice(0, -4), 'utf8'), moduleType: 'text' as const }
+    }
+  },
+}
+
 export default [
   {
+    plugins: [frameSource],
     entry: { index: 'src/index.ts' },
     outDir: 'lib',
     format: ['esm'],
@@ -62,6 +74,7 @@ export default [
     dts: false,
     clean: false,
     deps: { neverBundle: [...CLIENT_EXTERNALS] },
+    plugins: [frameSource],
     define: {
       'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
     },

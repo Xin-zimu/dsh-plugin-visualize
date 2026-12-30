@@ -15,6 +15,8 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { defineTool, type ToolDefinition } from '@deepseek-ai/dsh-tools'
 // Type-only: pulls the `ctx.fs` Context merge.
 import type {} from '@deepseek-ai/dsh-fs'
@@ -51,17 +53,21 @@ import {
 export { VISUALIZE_TOOL_NAME } from '../fragment.ts'
 
 const DESCRIPTION =
-  'Show the user an interactive HTML visualization, rendered as a live card in '
-  + 'the conversation. `create` (the default) takes the whole markup in '
-  + '`fragment`: literal inline HTML only (no <!doctype>, <html>, <head>, or '
-  + '<body> — the card supplies the document, stylesheet, and theme). To '
-  + 'correct a card you already rendered, call `update` with its `path` and one '
-  + 'exact `old_str`/`new_str` replacement instead of re-sending the whole '
-  + 'fragment. `mode: "page"` builds a full standalone page instead of a chat '
-  + 'card: the conversation shows a launcher with a live thumbnail, and the user '
-  + 'opens the page in its own browser tab. The card appears while you generate; a copy of the finished '
-  + 'fragment is saved outside the project, per session. Load the `visualize` skill '
-  + 'for the authoring contract before your first call. '
+  'Use visualize proactively when a plot, diagram, comparison or interactive experiment '
+  + 'would make an answer easier to understand. No slash command is needed. '
+  + 'Choose what to show from the current question. Let the reader vary a meaningful '
+  + 'input and see the result, or compare alternatives on a common scale. '
+  + 'Answer directly when prose is enough or the user requests text only. '
+  + 'For a new card, generate fresh '
+  + 'source for this request. Use HTML for custom plots, formulas and simulations, '
+  + 'or OpenUI for standard controls, tables and dashboards. '
+  + 'For a simple explanation, write a compact inline HTML fragment directly. '
+  + 'Use one unique root ID, labels in the user’s language, and theme colors or light-dark() pairs. '
+  + 'Use a named range input and dshViz.bind("#root", p => { redraw(p.n); return { n: p.n } }) '
+  + 'with <output data-viz-out="n"> for a parameter named n. Draw labeled axes in a responsive SVG. '
+  + 'Write equations as LaTeX in <span data-viz-tex>\\frac{a}{b}</span> or <div data-viz-tex>…</div> for display math. '
+  + 'The card typesets them locally. Omit delimiters, imports and rendering scripts. Keep computation local. '
+  + 'For complex layouts, OpenUI syntax or custom style instructions, consult the visualize skill as needed. '
   // Agents without a skill tool (the minimal preset exposes only a shell)
   // still see this tool; left with an unloadable skill name they go looking
   // through the user's home for anything called "visualize". Naming the file
@@ -69,6 +75,17 @@ const DESCRIPTION =
   + `If this session has no skill tool, read the same contract from ${SKILL_BODY_PATH} `
   + `(its relative paths resolve against ${SKILL_RESOURCE_DIR}) with a file or shell tool; `
   + 'do not search for it anywhere else.'
+
+// A tool description alone was visible in the request but did not prompt
+// any calls on three visual teaching questions. Keep the decision in the
+// host's scoped guidance, which disappears when the tool is unavailable.
+const VISUAL_GUIDANCE = {
+  order: 'WEB_SURFACE',
+  text: `When answering an explanatory question, decide how to show the underlying relationship before drafting the reply.
+If the question asks why a quantity changes with a parameter, how a signal changes between representations, or how a value propagates through a process, use visualize in this turn. This includes ordinary questions without a request for a diagram.
+For a familiar relationship, call visualize directly in your first response using the tool description. Skip skill and reference reads. Use one adjustable input, one or two linked views and a short caption. For a mathematical relationship, put the defining equation in <div data-viz-tex> at the top of the HTML card. Place controls and live values before the plots. Aim for under 4000 characters of original HTML. Use the known formula and a single pass to compose the card. Explain the key observation briefly and refer to the chart by name, without assuming its position in the chat.
+Respect requests for a short definition, a one-sentence answer, plain text, or source code. For these, answer in the requested format without a card.`,
+} as const
 
 /** How the tool embeds `data-viz-src` images (images.ts). */
 export interface ToolImageOptions {
@@ -108,15 +125,18 @@ export function visualizeTool(
   const currentStyle = typeof style === 'function' ? style : () => style
   const imageLimits = images.limits ?? DEFAULT_IMAGE_LIMITS
   const fetchUrl = images.fetchUrl ?? urlFetcher({ maxRedirects: imageLimits.maxRedirects })
+  const prompt = ctx.get?.('systemPrompt') as { getSectionOrder?: (name: string) => number | undefined } | undefined
+  const supportsGuidance = typeof prompt?.getSectionOrder?.(VISUAL_GUIDANCE.order) === 'number'
   return defineTool({
     name: VISUALIZE_TOOL_NAME,
     description: DESCRIPTION + styleToolNote(currentStyle()),
+    ...supportsGuidance ? { guidance: VISUAL_GUIDANCE } : {},
     parameters: {
       action: {
         type: 'string',
         enum: ['create', 'update'],
         description:
-          '`create` (default) renders a new card from `fragment`. `update` patches the card at `path`, '
+          '`create` (default) renders a new card from `source`. `update` patches the card at `path`, '
           + 'replacing `old_str` with `new_str` — use it for a correction touching fewer than 20 lines in '
           + 'fewer than 5 places, and at most 4 times per reply; re-create the card for anything larger.',
       },
@@ -131,8 +151,9 @@ export function visualizeTool(
       source: {
         type: 'string',
         description:
-          'create only, required: the surface to render. For backend `html`, the inline HTML fragment '
-          + '(markup, style and script — no document skeleton). For backend `openui`, the openui-lang program. '
+          'create only, required: the surface to render. For backend `html`, use an inline HTML fragment '
+          + '(markup, style and script — no document skeleton). '
+          + 'For backend `openui`, use the openui-lang program. '
           + 'For a workspace image or a web image off the CDN allowlist, write '
           + '<img data-viz-src="figs/plot.png"> or <img data-viz-src="https://…"> and the tool embeds it.',
       },
@@ -283,6 +304,10 @@ export function visualizeTool(
       // A patched card keeps its identity only if the caller restates it, so
       // the title is required on update rather than silently re-defaulted.
       const requested = resolveBackend(registry, args.backend)
+      // Store the expanded fragment so replay and patches survive package upgrades.
+      if (action === 'create' && requested.id === 'html' && args.source === 'example:dtft') {
+        fragment = await readFile(join(SKILL_RESOURCE_DIR, 'examples', 'dtft-explorer.html'), 'utf8')
+      }
       const title = action === 'update' ? required(args.title, 'title', action).trim() : args.title?.trim() || 'Visualization'
       const summary = args.summary?.replaceAll(/\s+/gu, ' ').trim().slice(0, MAX_SUMMARY_CHARS)
       // The fragment linter speaks to HTML sources only, and it runs before the

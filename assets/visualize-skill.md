@@ -18,7 +18,26 @@ something to work in rather than glance at, as a full page in its own tab.
 
 ## Scope
 
+Choose one question the reader can answer by exploring the card.
+Generate the content from the current question and data. Use a bundled
+example as-is only when the user explicitly requests that example.
+
+- For a mathematical relationship, put the defining equation, controls and
+  live values above the plot so they stay visible on a short screen.
+- For a process, expose an input and show its effect on the output.
+- Recompute every dependent plot and readout from the same data when an
+  input changes. Label axes and units.
+- Write each HTML equation as LaTeX inside its own element. Use
+  `<span data-viz-tex>\frac{a}{b}</span>` inline or
+  `<div data-viz-tex>\sum_{n=0}^{N-1}x[n]</div>` on a separate line.
+  The card typesets these with local KaTeX 0.16.29. Omit delimiters, external
+  scripts and stylesheets. Use HTML entities for & and < in the formula.
+  Keep changing values in separate output elements.
+- Keep the explanation short. Tell the reader what to change and what to observe.
+
 A chat visualization request is **one-shot authoring, not software development**.
+For a simple HTML plot, use the tool description directly. If you already
+loaded this skill, skip further reads when you know the formula and layout.
 Read only the references this card actually needs (usually one or two), then call
 `visualize` with your best fragment — that call is the deliverable. Aim to finish
 the whole request in a single quick pass, in about a minute of work.
@@ -44,10 +63,9 @@ the whole request in a single quick pass, in about a minute of work.
 
 ## Resources
 
-Read from this skill's resource directory as the task demands — for a single
-`y = f(x)` card start from the worked example below; before the first
-statistical or custom chart, read `references/charts.md`, and before styling a
-custom card read `references/design.md`:
+For more complex cards, choose the relevant reference from this directory.
+Use `references/charts.md` for statistical charts and `references/design.md`
+for custom layouts. A simple function plot can use the inline contract above:
 
 - `references/design.md` — taste, theme tokens, base classes, layout.
 - `references/charts.md` — Chart.js-first charting, theme-color resolution,
@@ -62,7 +80,7 @@ custom card read `references/design.md`:
   direct labels and a hover detail. The template for custom visuals only.
 
 For a single function `y = f(x)` — especially a quadratic interactive demo —
-read `examples/quadratic-explorer.html` and adapt it; do not read
+if you need a worked example, read `examples/quadratic-explorer.html` and adapt it. Do not read
 `references/charts.md` or `references/design.md` by default. Read them (or
 `references/charts.md` §"Math function plots (y = f(x))") only for complex,
 statistical or multi-panel charts, or when the request is not covered by the
@@ -92,11 +110,10 @@ not a test to run — compose the fragment once and call `visualize` once.
 
 ## Calling the tool
 
-Pass the markup directly as the `fragment` argument, with an optional `title`
-and optional `mode`. The card starts rendering while you are still generating,
-and a copy of the finished fragment is saved outside the user's project, in
-this conversation's own card store; the result names its `path`. Never write
-the fragment into the workspace yourself.
+Set `backend` to `html` or `openui` and pass the complete HTML fragment or
+OpenUI program in `source`. Give it a short `title` and choose a `mode` when
+needed. The conversation's card store saves the finished source and returns
+its `path`. Keep the card out of the user's workspace.
 
 ## Choosing the surface
 
@@ -140,7 +157,7 @@ not the chat column:
 
 Correcting a rendered card by re-sending its whole markup costs as much as
 drawing it again and invites unrequested redesign, so patch it instead:
-`action: "update"` with the card's `path`, its `title` restated (and, for a
+`action: "update"` with the original `backend`, the card's `path`, its `title` restated (and, for a
 page, its `summary`, or the launcher loses its caption), and one exact
 `old_str` → `new_str` replacement.
 

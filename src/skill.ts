@@ -36,10 +36,11 @@ const RESOURCE_BASE = {
 } as const
 const INVOCATION = { modelInvocable: true, userInvocable: true } as const
 const DESCRIPTION =
-  'Authoring contract for the visualize tool, which renders interactive cards '
+  'Use when a diagram, plot or interactive experiment would clarify the answer. '
+  + 'Authoring contract for the visualize tool, which renders interactive cards '
   + 'in the conversation, or full pages in their own tab: simulations, algorithm '
-  + 'walkthroughs, charts, comparisons, dashboards, and product-screen mockups. Load before the first visualize '
-  + 'call in a session — it defines the fragment structure, theming variables, '
+  + 'walkthroughs, charts, comparisons, dashboards, and product-screen mockups. Consult for complex cards '
+  + 'or custom styles. For a simple HTML plot, use the tool description directly. The skill covers theming variables, '
   + 'size ceiling, and allowed resources the tool validates against.'
 
 /**
@@ -63,10 +64,9 @@ The tool has two renderers, and \`backend\` says which one draws the card.
   dashboard, a set of controls bound to state. The library handles layout and
   themes, so the program stays short.
 
-Prefer \`openui\` when the request fits it: it is cheaper to write, it cannot
-break the host theme, and every control it offers is already accessible and
-keyboard-navigable. Reach for \`html\` when the request needs something the
-library does not have, not merely because you find markup easier.
+Choose the backend for the main interaction. Use \`html\` for typeset formulas,
+custom plots and simulations with linked views. Use \`openui\` when standard
+components cover the task and can express the required relationships.
 
 Omit \`backend\` and the html renderer is used.
 

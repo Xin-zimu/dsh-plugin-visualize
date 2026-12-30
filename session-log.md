@@ -7,6 +7,79 @@ to the history. If you are an agent starting work, read this first.
 
 ## 1. Current version
 
+**2026-12-30 GitHub update.** Prepared the desktop changes, evidence and
+planning notes for the owner's requested push to `main`. The final
+`pnpm run check` exited 0. Both type checks and builds passed. Vitest
+reported 48 test files passed, 951 tests passed and four skipped.
+The [desktop evidence](evidence/dsh-0.4-desktop/README.md) includes the
+individual test and build logs. The proposed plotting API remains a plan.
+
+**2026-12-30 planning.** At the owner's request, recorded the proposed
+function plot helper, in-place preview, local repair and desktop comparison
+in [PLAN.md](PLAN.md#proposed-work--model-authored-interactive-explanations).
+The daily trial remains active. No development stage was opened. This was
+a documentation edit. Checked the plan links and ran `git diff --check`.
+Expanded the proposal with a sample plotting API, exact numeric checks,
+preview handoff conditions and repair cases. Checked the referenced files
+and the example's JavaScript syntax. No product tests were run.
+
+**2026-12-30 formula placement.** The screenshot ended above the formula.
+The saved card rendered the fraction at y=499 px in an independent 1250 px
+wide Edge check. Changed the tool and skill instructions to place the
+formula and controls before the plots. The same test with the formula
+relocated measured y=4 px. Three targeted specs passed (26), typecheck
+and build exited 0, and 951 tests passed with four skips. Installed the
+new guidance and verified both hashes. New model output awaits restart.
+
+**2026-12-30 local TeX.** User confirmed the blank area disappeared
+after restart. Added local KaTeX 0.16.29 MathML rendering for explicit
+data-viz-tex elements in HTML cards. The new test first failed with zero
+fractions. The initial build could not resolve the raw script, so both
+tsdown entries now load it as text. Typecheck and build exited 0, 46
+targeted tests passed, and the full suite reported 951 passed and four
+skipped. Installed the desktop build and compared hashes. The same-question
+timing check took 48 s and 67147 tokens. DeepSeek Flash called visualize
+directly and used a marked display formula. See the
+[desktop record](evidence/dsh-0.4-desktop/README.md).
+
+**2026-12-30 card height.** The compact trial finished in 40 s with 107142
+tokens. The screenshot showed a large gap below the plot. A standalone
+Edge layout check with the saved card reproduced a stuck 800 px height.
+The frame now observes and measures the body. The regression failed with
+800 instead of 485 before the fix. After the fix, 19 targeted tests passed,
+typecheck and build exited 0, and 950 tests passed with four skipped.
+Installed the client and compared hashes. Desktop replay awaits restart.
+See the [desktop record](evidence/dsh-0.4-desktop/README.md).
+
+**2026-12-30 compact authoring.** The built-in DeepSeek Flash high-effort
+turn took 164 s across five requests. Added a short HTML contract to the
+tool description and made skill and reference reads optional for simple
+plots. The new guard failed before the change (25 passed, 1 failed).
+Afterwards the same three specs passed (26), typecheck and build exited 0,
+and the full suite reported 949 passed and four skipped. Installed locally,
+checked the four hashes and requested a manual comparison after restart.
+See the [desktop record](evidence/dsh-0.4-desktop/README.md).
+
+**2026-12-30 proactive authoring.** Removed the fixed DTFT recommendation
+from the model-facing instructions. Four manual prompts used the new tool
+description and produced text only. Added scoped guidance for explanatory
+questions, rebuilt and updated the desktop installation. Both runs reported
+949 passed, four symlink skips, zero failures. The direct launch produced
+an updater EPIPE dialog. Relaunched via the desktop shortcut. See the
+[desktop record](evidence/dsh-0.4-desktop/README.md) for the two builds
+and the second-round results. The default effort returned text. High
+effort called visualize once with fresh HTML for the same question.
+The saved file contains one slider, two SVGs and KaTeX. Desktop display
+and interaction for this new card await user confirmation.
+
+**2026-12-30 interactive DTFT.** Added the bundled HTML lesson and
+`example:dtft` source shortcut. The desktop application initially rendered
+the literal shortcut with the old host code. After restart and a layout
+adjustment, a new session displayed the formulas and both plots. The
+[desktop record](evidence/dsh-0.4-desktop/README.md) includes hashes, backups,
+the blocked bsk probe and native interaction results. Typecheck and build
+exited 0. The final suite reported 948 passed, four symlink skips, zero failures.
+
 **2026-12-30 GitHub update.** The owner requested a push to `origin/main`
 before further work on the DTFT presentation. The remote and local heads
 both started at `ff8bab7`. The December changes include the DSH 0.4.0-rc.1

@@ -1,5 +1,41 @@
 # DSH Desktop 0.4.0-rc.1 实测
 
+## 主动调用测试，2026-12-30
+
+### 公式位置
+
+用户截图截至滑块和读数。用原卡片 visualization-03153501.whale.html、构建产物中的公式脚本和框架样式做 Edge --headless --dump-dom 独立测试。1250 px 宽时正文高 531 px，分式位于 499 至 527 px。测试副本把公式移到图前后，分式位于 4 至 32 px，见 compact-formula-position-edge.log。更新工具和技能提示，要求新卡片先显示公式、控件和读数。三项工具及技能 spec 通过 26 项，pnpm run typecheck 退出 0，pnpm run test --reporter=dot 通过 951 项，跳过 4 项，pnpm run build 成功。备份 ~/.dsh/visualize-backup-0.4-20261230-1735，校验桌面端 index.js 和技能文件一致。
+
+### 本地公式渲染
+
+用户确认上次重启后底部空白消失。pnpm add -D --save-exact katex@0.16.29 首次离线缺少元数据，联网安装成功。新增公式测试先失败，预期一个分式，实际为零。tsdown 初次构建未识别 ?raw，给两端配置文本加载后 pnpm run build 成功。客户端 747.61 kB，gzip 198.79 kB。pnpm run typecheck 退出 0。node node_modules/vitest/vitest.mjs run tests/frame-helpers.spec.ts tests/shell.spec.ts tests/tool.spec.ts tests/style.spec.ts tests/skill-actions-consistency.spec.ts --reporter=dot 通过 46 项。pnpm run test --reporter=dot 通过 951 项，跳过 4 项。
+
+从构建产物提取公式脚本，用 Edge --headless --dump-dom 检测独立页面。首次测试脚本用字符串替换破坏了库源码，改为回调插入后测到 2 个 math 元素、2 个分式，块公式高度 37.8125 px，无效命令保留原文。桌面备份在 ~/.dsh/visualize-backup-0.4-20261230-1730。Get-FileHash 校验 6 个安装文件一致。见 compact-math- 日志。待同题实测。
+
+重启后内置 deepseek-flash 高推理同题复测，2 轮共 48 秒，输入 20449、缓存读取 33664、输出 13034、总计 67147 token。直接调用 visualize 一次，无技能和资料读取，工具无错误。保存的 4510 字符 HTML 包含一个 data-viz-tex 块，无 CDN 引用。模型选择连续时间矩形窗，主瓣宽度 2/T。桌面实际显示待用户确认。
+
+### 卡片底部空白
+
+用户截图显示矩形窗图下方有大段空白。用 node --experimental-strip-types 调用 buildFrameDoc，把原卡片放进独立的 sandbox iframe，Edge --headless --dump-dom 读取父页面收到的高度。1250 px 宽时，从 48 px 起步旧版报告 485 px，从 800 px 起步旧版报告 800、800、800。改为测量和观察 body 后，800 px 起步报告 490、490、490。650 px 宽、48 px 起步报告 300、300、300。独立测试未加载 DSH 聊天布局，桌面回放待确认。
+
+node node_modules/vitest/vitest.mjs run tests/frame-helpers.spec.ts tests/shell.spec.ts --reporter=dot 首次 18 通过、1 失败，预期 485 实际 800。修复后 19 通过。pnpm run typecheck 退出 0，pnpm run test --reporter=dot 950 通过、4 跳过，pnpm run build 退出 0。备份 ~/.dsh/visualize-backup-0.4-20261230-1723，Get-FileHash 校验桌面客户端一致。见 height- 日志。
+
+### 简短图解与用量
+
+重启后高推理同题实测 3 轮，日志 40 秒，界面 39 秒。输入 28218、缓存读取 68736、输出 10188、总计 107142 token。模型加载一次技能，未读额外参考文件，调用一次 visualize，生成 3115 字符 HTML，公式为纯文本。
+
+从会话日志按 assistant/message 汇总 usage，按 turn/start 到 turn/end 计算耗时。内置 deepseek-flash 高推理回答矩形窗问题，5 轮合计 164 秒，输入 40442、缓存读取 172288、输出 46816、总计 259546 token。生成 HTML 的一轮耗时约 149 秒，输出 44741 token。前三次 read 读取 charts.md、design.md 和 quadratic-explorer.html。模型推理和工具参数均计入输出。
+
+修改工具说明和技能，简单图解直接生成，按需查阅复杂内容。新增断言在修复前触发 1 个失败，修复后重复上方三项 spec 的命令，26 项通过。pnpm run typecheck 退出 0，pnpm run test --reporter=dot 通过 949 项、跳过 4 项，pnpm run build 退出 0。备份在 ~/.dsh/visualize-backup-0.4-20261230-1713。复制成功后 PowerShell 的日志管道报错，重新执行 Get-FileHash 确认四个文件一致。见 compact- 日志。待重启后同题对照。
+
+首轮修改了工具说明、参数说明和技能，保留显式示例入口。用户在四个新会话中手动发送普通问题。通过本地会话记录中的 request/header、tool/call 和 turn/end 查验，四次都收到新版 visualize 描述，均未调用工具。矩形窗、时移和反向传播三题返回文字，要求一句话的定义题也返回文字。首轮备份位于 `~/.dsh/visualize-backup-0.4-20261230-1651`。
+
+第二轮使用宿主支持的工具 guidance，在工具可用时加入图解判断规则。备份在 `~/.dsh/visualize-backup-0.4-20261230-1655`。两轮均运行 `pnpm run typecheck`、`node node_modules/vitest/vitest.mjs run tests/tool.spec.ts tests/style.spec.ts tests/skill-actions-consistency.spec.ts --reporter=dot`、`pnpm run test --reporter=dot` 和 `pnpm run build`。前后端类型检查和构建退出 0，26 项相关测试通过。全套 949 通过、四个符号链接用例跳过、零失败。见 proactive 和 proactive-guidance 日志。第二轮安装后 `Get-FileHash` 确认客户端、服务端和技能文件均与仓库一致，服务端 SHA-256 为 335A843DA2CC2D84559371F28C6E6DB7611EB28E2417B77F0C6AF49EED09F56F。
+
+首次从命令行直接启动桌面应用后，更新器写日志报 EPIPE。启动命令已退出，主进程仍在运行。用户退出后通过 `Invoke-Item` 打开桌面快捷方式，`Get-Process *Harness*` 显示主窗口响应正常。
+
+第二轮用 Node 的 zstd 解压读取两次矩形窗问题的会话记录。两次均有新版工具说明和系统引导，均已结束。默认推理直接回答文字，未调用工具。高推理先加载技能，再调用一次 visualize，提交 19129 字符的 HTML 源码，未使用 example:dtft，工具未报错。用 PowerShell 检查保存的 visualization-ec205d43.whale.html，找到一个 range 输入、两个 SVG 和 KaTeX。新卡片的显示和交互待用户确认。
+
 2026-12-30，Windows，仓库 ff8bab7 加本次工作区改动，插件 0.1.1。桌面版使用本地 file 安装。
 
 ## 构建和启用
@@ -47,3 +83,12 @@ DSH 0.4.0-rc.1 的折叠容器可以保留已挂载的工具行并设置 `hidden
 - `pnpm run typecheck` 和 `pnpm run build` 退出 0。最终 `pnpm run test --reporter=dot` 退出 0，48 个文件，946 通过、4 个符号链接用例跳过、0 失败。见 dtft-build.log 和 dtft-test-final.log。
 - 更新桌面安装前备份到 `~/.dsh/visualize-backup-0.4-20261230-1413`。Get-FileHash 核对两边 client.js 均为 A9A1F5651A0569043EECFCBEF8076E65351845D48EA89156CFBA460CCBB294ED，index.js 均为 2AB901DFB425CEAE12E9FBB8488D8E5DBE94C99814215D3C34D66BEA6D4CACF0。
 - 用 Node 加载桌面安装的 index.js 和 jsdom 中的 client.js，模拟插件注册及会话存储。初次缺少 addEventListener，改用 jsdom 后补上 fetch。原始调用的输出为 `openui true 36 1 true`，表示原文一致、36 行、一个 OpenUI 卡片根节点、含 DTFT 文本。未向原会话发送消息。未保存对话或原始参数。
+
+## DTFT 交互讲解，2026-12-30
+
+桌面版 0.4.0-rc.1。用临时目录中的 KaTeX 0.16.29 将三个 LaTeX 公式转换为 MathML，保留原始公式注释。HTML 示例使用 dshViz.bind，直接对加窗余弦的有限样本求和。用 721 个频率点绘图，游标单独求值。`visualize` 的 HTML 创建请求 `source: "example:dtft"` 展开完整片段后再校验、保存。新会话使用 `/visualize 给我讲解一下DTFT`。
+
+- 初次测试中 jsdom 的 URL 读取失败，改用仓库相对路径。关闭测试窗口前等待异步更新后，`node node_modules/vitest/vitest.mjs run tests/frame-helpers.spec.ts tests/lint.spec.ts tests/tool.spec.ts --reporter=dot` 通过 69 项。示例 lint 返回空数组。两次 `pnpm run typecheck` 和 `pnpm run build` 退出 0。初次和调整后分别运行 `pnpm run test --reporter=dot`，各 948 通过、4 个符号链接用例跳过、0 失败。见 lesson-build.log、lesson-test.log、lesson-recheck-test.log。日志中的本机路径已替换。
+- 初次更新备份在 `~/.dsh/visualize-backup-0.4-20261230-1438`。第一次桌面调用只显示 12 字节的示例名。退出并重新启动 DSH 后重试，完整片段成功渲染。实测发现公式区多余的滚动条，调整排版、纵轴与游标交互。第二次更新的示例备份在 `~/.dsh/visualize-backup-0.4-20261230-1639`。
+- 两次 `node evidence/lib/probe.mjs --what=smoke --installed=<desktop插件lib>` 均在 G0 因 CLI 与扩展协议差异、缺少 agent tab 阻塞，见 lesson-smoke.json 和 lesson-recheck-smoke.json。用桌面窗口独立验证输入、提交、渲染和交互。最终仓库和安装副本的 client.js 哈希均为 A9A1F5651A0569043EECFCBEF8076E65351845D48EA89156CFBA460CCBB294ED，index.js 均为 0FD8B4BCF119BB6B003EE3B58FD6D86DEABE685221E456D83E77AB2D9052A4BE。新会话卡片、仓库和安装副本的 HTML 哈希均为 B0C9CEE83F79213BE7304F54EB2AB0B45ADB8952D174162D9DDED0663010EA12。
+- 16:40 新会话中，求和上下限、指数、信号模型和逆变换分式、积分上下限均可读，公式区无独立滚动条。点击频谱定位 0.5π，幅度 1.488，相位 −0.17π。延迟从 0 增到 1，时域右移一格，幅度仍为 1.488，相位变成 −0.67π。拖到 −0.5π，幅度 1.488，相位 0.67π。汉宁窗使两端样本衰减，旁瓣降低。N 从 16 调到 32 后主瓣变窄，频率从 0.35π 调至 0.62π 后双峰向外移动。重置恢复 16 点、0.35π、零延迟、矩形窗和幅度谱。

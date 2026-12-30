@@ -1,3 +1,4 @@
+/// <reference path="./katex.d.ts" />
 /**
  * Pure assembly of the sandboxed frame document a visualization renders in.
  * DOM-free so the node-side specs exercise it directly; the browser card is
@@ -17,6 +18,7 @@
 import { FRAME_CSS, PAGE_CSS } from './frame-css.ts'
 import { DEFAULT_STYLE, STYLES, type StyleId } from './style.ts'
 import { vizHelperScript, type CardState } from './viz-helper.ts'
+import katexSource from 'katex/dist/katex.min.js?raw'
 
 /** CDN origins a fragment may load static resources from. */
 export const RESOURCE_ORIGINS = [
@@ -142,14 +144,36 @@ ${options.variant === 'page' ? '' : 'body { padding: 4px 2px; }'}${style.extraCs
 </head>
 <body>
 ${options.fragment}
+${options.fragment.includes('data-viz-tex') ? mathScripts() : ''}
 <script>${heightReporter(options.reportToken)}</script>
 </body>
 </html>
 `
 }
 
+/** Render only explicit formula elements, inside the same sandbox as the card. */
+function mathScripts(): string {
+  return `<script>${katexSource}</script>
+<script>
+(function () {
+  document.querySelectorAll('span[data-viz-tex], div[data-viz-tex]').forEach(function (node) {
+    var tex = node.textContent.trim();
+    if (!tex || tex.length > 4096) return;
+    try {
+      katex.render(tex, node, {
+        output: 'mathml', displayMode: node.tagName === 'DIV',
+        trust: false, maxExpand: 100, maxSize: 10
+      });
+    } catch (_) {
+      node.textContent = tex;
+    }
+  });
+})();
+</script>`
+}
+
 /**
- * The frame-side height reporter: posts the document's scroll height to the
+ * The frame-side height reporter: posts the body's scroll height to the
  * parent on load and on every resize, so the card can size the iframe to its
  * content (a sandboxed frame's document is unreachable from the parent).
  * @param reportToken - correlation token echoed in each message.
@@ -159,14 +183,17 @@ function heightReporter(reportToken: string): string {
   const token = JSON.stringify(reportToken)
   return `
 (function () {
+  // The root scroll height is at least the viewport height. Feeding it back
+  // to the parent would keep a card tall after its contents shrink.
+  var body = document.body;
   var post = function () {
     parent.postMessage({
       type: ${JSON.stringify(HEIGHT_MESSAGE_TYPE)},
       token: ${token},
-      height: document.documentElement.scrollHeight,
+      height: body.scrollHeight,
     }, '*');
   };
-  new ResizeObserver(post).observe(document.documentElement);
+  new ResizeObserver(post).observe(body);
   addEventListener('load', post);
   post();
 })();

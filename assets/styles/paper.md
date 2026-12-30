@@ -7,7 +7,6 @@ deficiency; label lines directly when there are three or fewer. Put the
 caption below the plot as "Figure 1 · …" (图 1 · …) in `.text-small`, stating
 what is shown and what the error bars mean. Axis titles carry symbols and
 units ("learning rate η", "loss (nats)"). If the card contains formulas,
-render them with KaTeX 0.16.29 from jsdelivr
-(`https://cdn.jsdelivr.net/npm/katex@0.16.29/dist/katex.min.css` and
-`…/dist/katex.min.js`); otherwise do not load it. Prefer small multiples over
+write LaTeX in `<span data-viz-tex>` or `<div data-viz-tex>` for local
+KaTeX 0.16.29 typesetting. Prefer small multiples over
 a crowded panel. Keep the entrance short; precision outranks polish.

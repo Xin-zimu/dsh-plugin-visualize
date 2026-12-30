@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-30T06:38:26.493Z",
+ "what": "smoke",
+ "facts": {
+  "verdict": "BLOCKED",
+  "reason": "G0 environment: protocol skew: cli 0.6.0/2.0 vs extension 0.7.1/2.1 — run `bsk update -y` and restart the daemon | BSK_SESSION is not set; nothing to measure | no active agent-window session — run `bsk session start`"
+ },
+ "detail": []
+}

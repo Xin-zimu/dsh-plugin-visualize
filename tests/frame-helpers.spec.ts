@@ -9,7 +9,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { buildFrameDoc, STATE_MESSAGE_TYPE } from '../src/shell.ts'
+import { readFileSync } from 'node:fs'
+import { buildFrameDoc, HEIGHT_MESSAGE_TYPE, STATE_MESSAGE_TYPE } from '../src/shell.ts'
 import type { CardState } from '../src/viz-helper.ts'
 import { runFrame } from './run-frame.ts'
 
@@ -21,6 +22,90 @@ function frame(fragment: string, saved?: CardState, setup?: (window: Window & ty
 }
 
 type Fmt = (n: unknown, o?: unknown) => string
+
+describe('formula rendering', () => {
+  it('typesets marked TeX locally and keeps invalid or unmarked text readable', async () => {
+    const fragment = String.raw`<span data-viz-tex>\frac{\sin(N\omega/2)}{N\sin(\omega/2)}</span>
+      <span data-viz-tex>\badcommand</span><code>x^2</code>`
+    const { document, window, settle } = frame(fragment)
+    await settle()
+    expect(document.querySelectorAll('math mfrac')).toHaveLength(1)
+    expect(document.querySelectorAll('[data-viz-tex]')[1]?.textContent).toBe('\\badcommand')
+    expect(document.querySelector('code')?.textContent).toBe('x^2')
+    expect(document.querySelector('script[src]')).toBeNull()
+    window.close()
+  })
+})
+
+describe('frame height', () => {
+  it('shrinks below the previous viewport and still includes overflowing content', async () => {
+    let contentHeight = 485
+    const { window, posted, settle } = frame('<div>Plot</div>', undefined, win => {
+      Object.defineProperty(win.Element.prototype, 'scrollHeight', {
+        get() { return this === win.document.documentElement ? 800 : contentHeight },
+      })
+    })
+    await settle()
+    const heights = () => posted.flatMap(message => {
+      const report = message as { type: string; height: number }
+      return report.type === HEIGHT_MESSAGE_TYPE ? [report.height] : []
+    })
+    expect(heights().at(-1)).toBe(485)
+    contentHeight = 920
+    window.dispatchEvent(new window.Event('load'))
+    expect(heights().at(-1)).toBe(920)
+    window.close()
+  })
+})
+
+describe('DTFT explorer', () => {
+  it('draws typeset equations and recomputes samples, magnitude and phase', async () => {
+    const lesson = readFileSync('assets/examples/dtft-explorer.html', 'utf8')
+    const { document, window, settle } = frame(lesson)
+    await settle()
+    const set = (name: string, value: string) => {
+      const field = document.querySelector<HTMLInputElement>(`[name="${name}"]`)!
+      field.value = value
+      field.dispatchEvent(new window.Event('input', { bubbles: true }))
+    }
+    const read = (key: string) => document.querySelector(`[data-viz-out="${key}"]`)!.textContent
+    const curve = () => document.querySelector('#dtft-spectrum path[stroke]')!.getAttribute('d')
+    expect(document.querySelectorAll('math semantics annotation[encoding="application/x-tex"]')).toHaveLength(3)
+    expect(document.querySelectorAll('#dtft-time circle')).toHaveLength(20)
+    const initial = curve()
+    set('count', '32')
+    expect(document.querySelectorAll('#dtft-time circle')).toHaveLength(35)
+    expect(curve()).not.toBe(initial)
+    set('tone', '0')
+    set('cursor', '0')
+    expect(read('amplitude')).toBe('32.000')
+    set('window', 'hann')
+    expect(read('amplitude')).toBe('15.500')
+    set('window', 'rect')
+    set('cursor', '0.5')
+    expect(read('angle')).toBe('未定义')
+    set('tone', '0.5')
+    expect(read('amplitude')).toBe('16.000')
+    document.querySelector<HTMLButtonElement>('#dtft-phase')!.click()
+    const before = curve()
+    set('delay', '1')
+    expect(read('amplitude')).toBe('16.000')
+    expect(read('angle')).toBe('−0.5π')
+    expect(curve()).not.toBe(before)
+    const spectrum = document.querySelector<SVGSVGElement>('#dtft-spectrum')!
+    spectrum.setPointerCapture = () => {}
+    spectrum.dispatchEvent(new window.MouseEvent('pointerdown', { clientX: 35 + 547 / 2 }))
+    expect(read('cursor')).toBe('0')
+    expect(read('amplitude')).toBe('0.000')
+    const saved = (window['dshViz'] as { state: { get(key: string): unknown } }).state
+    expect(saved.get('phase')).toBe(true)
+    document.querySelector<HTMLButtonElement>('#dtft-reset')!.click()
+    expect(saved.get('phase')).toBe(false)
+    expect(curve()).toBe(initial)
+    await settle()
+    window.close()
+  })
+})
 
 describe('dshViz.fmt', () => {
   const fmt = frame('').window['dshViz'] as { fmt: Fmt }

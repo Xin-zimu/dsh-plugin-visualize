@@ -1,0 +1,17 @@
+$ tsdown
+ℹ tsdown v0.22.14 powered by rolldown v1.2.3
+ℹ config file: D:\work\dsh-plugin-visualize\tsdown.config.ts
+ℹ entry: src/client/index.tsx
+ℹ tsconfig: tsconfig.json
+ℹ entry: src/index.ts
+ℹ target: es2024
+ℹ tsconfig: tsconfig.json
+ℹ Build start
+ℹ Cleaning 4 files
+ℹ [CJS] lib\client.js  453.32 kB │ gzip: 120.41 kB
+ℹ [CJS] 1 files, total: 453.32 kB
+✔ Build complete in 1789ms
+ℹ [ESM] lib\index.js    244.71 kB │ gzip: 75.37 kB
+ℹ [ESM] lib\index.d.ts   10.07 kB │ gzip:  3.81 kB
+ℹ [ESM] 2 files, total: 254.78 kB
+✔ Build complete in 1870ms

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Context } from '@deepseek-ai/cordis'
 import { visualizeTool } from '../src/tool.ts'
+import { visualizeSkillProvider } from '../src/skill.ts'
 
 /**
  * The workspace write must run under the *session-level* sandbox policy
@@ -183,6 +184,46 @@ describe('visualizeTool sandbox policy', () => {
  * searching the user's home directories for one.
  */
 describe('visualizeTool description', () => {
+  it('offers proactive authoring without prescribing a fixed lesson', async () => {
+    const host = { get: () => ({ getSectionOrder: () => 10100 }) } as unknown as Context
+    const tool = visualizeTool(host, 100000)
+    const skill = await visualizeSkillProvider().get({} as never, {})
+    expect(tool.description).toContain('Use visualize proactively')
+    expect(tool.description).toContain('the user requests text only')
+    expect(tool.guidance?.text).toContain('use visualize in this turn')
+    expect(tool.guidance?.text).toContain('one-sentence answer')
+    expect(tool.guidance?.text).toContain('call visualize directly')
+    expect(tool.description).toContain('dshViz.bind')
+    expect(tool.description).toContain('<span data-viz-tex>')
+    expect(tool.guidance?.text).toContain('<div data-viz-tex>')
+    expect(tool.guidance?.text).toContain('at the top of the HTML card')
+    expect(skill?.content).toContain('<div data-viz-tex>')
+    expect([tool.description, tool.guidance?.text, skill?.description].join('\n')).not.toMatch(/load (?:the visualize skill )?before the first/i)
+    expect(visualizeTool({} as Context, 100000).guidance).toBeUndefined()
+    expect(skill?.content).toContain('pass the complete HTML fragment or')
+    expect(skill?.content).toContain('OpenUI program in `source`')
+    expect([tool.description, JSON.stringify(tool.parameters), skill?.content].join('\n')).not.toMatch(/example:dtft|dtft-explorer/i)
+  })
+
+  it('expands the DTFT lesson into a stored HTML fragment for replay', async () => {
+    let written = ''
+    const ctx = {
+      get: () => undefined,
+      fs: {
+        resolve: async (path: string) => ({ displayPath: path }),
+        writeText: async (_target: unknown, content: string) => { written = content },
+      },
+    } as unknown as Context
+    const tool = visualizeTool(ctx, 100000)
+    const result = await tool.execute(
+      { backend: 'html', source: 'example:dtft', title: 'DTFT' },
+      { agent: { session: { header: { cwd: '/work/session' } } } } as never,
+    ) as { source: string; backend: string }
+    expect(result.backend).toBe('html')
+    expect(result.source).toContain('id="dtft-spectrum"')
+    expect(result.source).toBe(written)
+  })
+
   it('names an on-disk contract for agents that cannot load skills', async () => {
     const { existsSync, statSync } = await import('node:fs')
     const { dirname, isAbsolute, join } = await import('node:path')
