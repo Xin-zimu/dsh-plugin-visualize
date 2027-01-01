@@ -1,0 +1,10 @@
+node tmp/p0-latest.mjs, standalone Edge with sandboxed buildFrameDoc frames using saved HTML and VisualizeCard size rules
+{"test":"1dc6075d-720","initial":{"width":720,"height":880,"xOverflow":0,"yOverflow":0,"mathOverflow":[0,0,0,0],"flowLines":0},"paths":4,"math":4,"readings":["时移 τ\n+0.25 s","相位变化 Δφ(0.5 Hz) = ≈ -0.785 rad","Δφ(1.0 Hz) = ≈ -1.571 rad"]}
+{"test":"1dc6075d-320","initial":{"width":320,"height":1123,"xOverflow":0,"yOverflow":0,"mathOverflow":[0,0,0,0],"flowLines":0},"paths":4,"math":4,"readings":["时移 τ\n+0.25 s","相位变化 Δφ(0.5 Hz) = ≈ -0.785 rad","Δφ(1.0 Hz) = ≈ -1.571 rad"]}
+{"test":"750ab51a-2200","initial":{"width":2200,"height":321,"xOverflow":0,"yOverflow":0,"mathOverflow":[],"flowLines":1},"paths":0,"math":0,"readings":["拖动输入 x\nx = 1.50"],"stationary":"当前 a = 0.500，a − y = 0.000，∂L/∂w = 0.000（为 0，当前 x 使 w 对损失没有影响）。","deltaLoss":3.9062459309932623e-7,"positions":61,"checks":671,"samples":0,"wrong":0}
+{"test":"750ab51a-720","initial":{"width":720,"height":474,"xOverflow":0,"yOverflow":0,"mathOverflow":[],"flowLines":1},"paths":0,"math":0,"readings":["拖动输入 x\nx = 1.50"]}
+{"test":"750ab51a-320","initial":{"width":320,"height":800,"xOverflow":0,"yOverflow":31,"mathOverflow":[],"flowLines":3},"paths":0,"math":0,"readings":["拖动输入 x\nx = 1.50"]}
+{"test":"a2622c88-720","initial":{"width":720,"height":530,"xOverflow":0,"yOverflow":0,"mathOverflow":[0],"flowLines":0},"paths":2,"math":1,"readings":["t/τ = 1.00","电容电压 V_C/V₀ = 63.2%","剩余差距 (V₀−V_C)/V₀ = 36.8%"]}
+{"test":"a2622c88-320","initial":{"width":320,"height":443,"xOverflow":0,"yOverflow":0,"mathOverflow":[0],"flowLines":0},"paths":2,"math":1,"readings":["t/τ = 1.00","电容电压 V_C/V₀ = 63.2%","剩余差距 (V₀−V_C)/V₀ = 36.8%"]}
+{"test":"1dc6075d-2200","initial":{"width":1320,"height":1000,"xOverflow":0,"yOverflow":0,"mathOverflow":[0,0,0,0],"flowLines":0},"paths":4,"math":4,"readings":["时移 τ\n+0.25 s","相位变化 Δφ(0.5 Hz) = ≈ -0.785 rad","Δφ(1.0 Hz) = ≈ -1.571 rad"],"positions":81,"checks":458371,"samples":458209,"wrong":0}
+exit 1

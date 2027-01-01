@@ -1,0 +1,35 @@
+pnpm exec vitest run tests/frame-helpers.spec.ts -t "paired math" --reporter=dot
+
+ RUN  v4.1.10 <repo>
+
+--x--------------------------
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 skipped (29)
+   Start at  22:30:44
+   Duration  1.29s (transform 135ms, setup 0ms, import 946ms, tests 87ms, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > formula rendering > accepts paired math delimiters only inside explicit equation elements
+AssertionError: expected  to have a length of 4 but got +0
+
+- Expected
++ Received
+
+- 4
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:85:74
+     83|     await settle()
+     84|     try {
+     85|       expect(document.querySelectorAll('section > [data-viz-tex] math'…
+       |                                                                          ^
+     86|       expect(document.querySelectorAll('div[data-viz-tex] math mfrac')…
+     87|       expect(document.querySelectorAll('span[data-viz-tex] math msup')…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit 1

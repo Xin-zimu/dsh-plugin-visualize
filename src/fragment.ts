@@ -51,6 +51,8 @@ export type VisualizeAction = 'create' | 'update'
 export interface VisualizeMeta {
   /** Discriminant for consumers sharing the meta channel. */
   kind: 'visualize'
+  /** Successful patch, as distinct from a new card that reused the same path. */
+  action?: 'update'
   /** The validated fragment body, inlined so replay never re-reads the file. */
   fragment: string
   /** Concise human title shown in the card header. */
@@ -274,6 +276,7 @@ export function openuiMetaFromArgs(argsRaw: unknown): OpenUIMeta | undefined {
   // A call that names the html backend is not ours, even if it carries a
   // `program`-named field.
   if (record['backend'] === 'html' || record['fragment'] !== undefined) return undefined
+  if (record['backend'] !== 'openui' && record['program'] === undefined && program.trimStart().startsWith('<')) return undefined
   const mode = isVisualizeMode(record['mode']) ? record['mode'] : 'inline'
   return {
     kind: 'intelligent_ui',
@@ -340,6 +343,7 @@ export function visualizeMetaFrom(meta: unknown): VisualizeMeta | undefined {
   if (!isVisualizeMode(mode)) return undefined
   return {
     kind: 'visualize', fragment, title, mode, path, ...summaryField(summary), style: styleIdFrom(record['style']),
+    ...record['action'] === 'update' ? { action: 'update' as const } : {},
     ...imagesField(record['images']),
   }
 }
@@ -390,9 +394,12 @@ export function visualizeMetaFromArgs(argsRaw: unknown): VisualizeMeta | undefin
   const complete = parseCompleteArgs(argsRaw)
   if (complete !== undefined) {
     // Default action is create. Update's full markup is not in the arguments.
+    if (complete['backend'] === 'openui') return undefined
     if (complete['action'] === 'update' && typeof complete['fragment'] !== 'string') return undefined
+    const source = complete['source'] ?? complete['fragment']
+    if (complete['source'] !== undefined && (typeof source !== 'string' || !source.trimStart().startsWith('<'))) return undefined
     return descriptorFromFields(
-      complete['fragment'], complete['title'], complete['mode'], complete['path'], complete['summary'],
+      source, complete['title'], complete['mode'], complete['path'], complete['summary'],
     )
   }
   const closed = scanFragment(argsRaw, true)
@@ -478,9 +485,9 @@ const JSON_ESCAPES: Record<string, string> = {
 }
 
 /**
- * Extract the `fragment` string value from a *possibly incomplete* streaming
+ * Extract the `source` or legacy `fragment` string from a *possibly incomplete* streaming
  * tool-call JSON argument prefix. The streaming preview calls this on every
- * accumulated delta: it scans for the `"fragment":"` opener, then unescapes
+ * accumulated delta: it scans for the field opener, then unescapes
  * characters until the (possibly absent) closing quote, dropping a trailing
  * half-finished escape sequence rather than misreading it.
  * @param argsRaw - the accumulated raw argument text, valid JSON or a prefix.
@@ -491,7 +498,7 @@ export function extractStreamingFragment(argsRaw: string): string | undefined {
 }
 
 /**
- * Walk a possibly incomplete `"fragment":"...` value.
+ * Walk a possibly incomplete HTML argument.
  * @param argsRaw - accumulated argument text.
  * @param requireClosed - when true, decline until the closing quote arrives
  *   (the settled-card fallback must not mount on a half-streamed string).
@@ -499,10 +506,13 @@ export function extractStreamingFragment(argsRaw: string): string | undefined {
  *   or, if required, the string is still open.
  */
 function scanFragment(argsRaw: string, requireClosed: boolean): string | undefined {
-  const opener = /"fragment"\s*:\s*"/u.exec(argsRaw)
+  const opener = /"(source|fragment)"\s*:\s*"/u.exec(argsRaw)
   if (!opener) return undefined
+  if (/"backend"\s*:\s*"openui"/u.test(argsRaw)) return undefined
+  const start = opener.index + opener[0].length
+  if (opener[1] === 'source' && !/^(?:\s|\\[nrt])*(?:<|\\u003c)/iu.test(argsRaw.slice(start))) return undefined
   let out = ''
-  for (let i = opener.index + opener[0].length; i < argsRaw.length; i++) {
+  for (let i = start; i < argsRaw.length; i++) {
     const ch = argsRaw[i]!
     if (ch === '"') return out
     if (ch !== '\\') {
@@ -532,14 +542,10 @@ function scanFragment(argsRaw: string, requireClosed: boolean): string | undefin
 const LAST_SCRIPT_OPEN = /<script\b[^>]*>?(?![\s\S]*<script\b)/iu
 
 /**
- * Prepare a streamed fragment prefix for the live preview: complete
- * `<script>…</script>` blocks are kept — they are finished JavaScript the
- * preview shell executes on arrival, which is how a script-drawn chart paints
- * during generation — while a trailing block whose `</script>` has not
- * streamed in yet is dropped whole (a half-streamed body is almost never
- * valid JavaScript).
+ * Preserve complete scripts for settled argument fallbacks. The preview
+ * shell removes all scripts from its detached tree before mounting nodes.
  * @param fragment - the fragment prefix streamed so far.
- * @returns the preview-safe markup.
+ * @returns the markup without an unfinished trailing script.
  */
 export function trimStreamingScripts(fragment: string): string {
   const opener = LAST_SCRIPT_OPEN.exec(fragment)

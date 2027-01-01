@@ -1,0 +1,23 @@
+node --input-type=module (stdin), 2026-12-31, DSH desktop trial
+Read four session.v4.jsonl.zstd files with zstdDecompressSync.
+Require one turn, current guidance and description, no raw data-viz-tex in assistant text, and successful tool results.
+Elapsed seconds relative to turn/start. vizStartSec uses tool-call-chunks.time0.
+tools: [name, action or filename, tool/call seconds, tool/result seconds, elapsed ms].
+No on-screen paint or control usability timestamps. All four turns overlap.
+Run saved fragments via buildFrameDoc and runFrame in jsdom. For every slider position check
+time shift samples, fixed magnitude and phase markers; RC time, 63% and remaining voltage markers, approximate 99% time;
+or forward values, local derivatives and gradient against centered differences (h=1e-5).
+Compare slider and all SVGs after restoring the last posted state at maximum input.
+Desktop and workspace SHA-256 from Get-FileHash
+client.js CFF681DAFD7BC807BF76CDA3324C204FD1983D0117A8CFC669D1B1F77D16A7A0
+index.js 8FD60EA304427B5B468B6C383A01FFAAE99D6C9A3AD1659E5D41E1C089E2C988
+
+{"key":"9f12b8c0","name":"用一句话解释 DTFT。","model":"qoder-cn/dfmodel","start":"2026-12-31T14:11:52.511Z","endSec":2.028,"vizStartSec":[],"tools":[],"input":4306,"cache":15232,"output":86,"total":19624}
+{"key":"cdd42390","name":"RC 电路为什么呈指数充电？","model":"qoder-cn/dfmodel","start":"2026-12-31T14:11:34.141Z","endSec":51.18,"vizStartSec":[41.795],"tools":[["visualize","create",44.485,44.498,13]],"input":4409,"cache":41216,"output":7056,"total":52681}
+cdd42390 disk=latest; steps 9 range 1 3 replay matched max t99 error ms 1.5510557964275904
+{"key":"dbbf145e","name":"反向传播中梯度是怎么传递的？","model":"qoder-cn/dfmodel","start":"2026-12-31T14:11:43.967Z","endSec":39.009,"vizStartSec":[25.751,30.801],"tools":[["visualize","create",28.296,28.313,17],["visualize","update",31.581,31.597,16]],"input":4886,"cache":62848,"output":5158,"total":72892}
+only patch: border:1px solid #d0d7de => border:1px solid light-dark(#d0d7de,#3d444d)
+dbbf145e disk=latest; steps 81 range -2 2 replay matched
+{"key":"edbe9497","name":"为什么时移只改变相位？","model":"qoder-cn/dfmodel","start":"2026-12-31T14:11:27.124Z","endSec":67.572,"vizStartSec":[56.927],"tools":[["read","whale.md",17.75,17.763,13],["read","visualize-skill.md",21.595,21.609,14],["read","design.md",36.872,36.887,15],["visualize","create",60.643,60.654,11]],"input":26386,"cache":111872,"output":8797,"total":147055}
+edbe9497 disk=latest; steps 36 range 0 0.35 replay matched
+exit 0

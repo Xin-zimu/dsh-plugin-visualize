@@ -53,47 +53,37 @@ import {
 export { VISUALIZE_TOOL_NAME } from '../fragment.ts'
 
 const DESCRIPTION =
-  'Use visualize proactively when a plot, diagram, comparison or interactive experiment '
-  + 'would make an answer easier to understand. No slash command is needed. '
-  + 'Choose what to show from the current question. Let the reader vary a meaningful '
-  + 'input and see the result, or compare alternatives on a common scale. '
-  + 'Answer directly when prose is enough or the user requests text only. '
-  + 'For a new card, generate fresh '
-  + 'source for this request. Use HTML for custom plots, formulas and simulations, '
-  + 'or OpenUI for standard controls, tables and dashboards. '
-  + 'For a simple explanation, write a compact inline HTML fragment directly. '
-  + 'Use one unique root ID, labels in the user’s language, and theme colors or light-dark() pairs. '
-  + 'For a function plot use <div id="p"></div> and in the fragment script: '
-  + 'const plot = dshViz.plot("#p", {x:{domain:[-2,2],label:"x"}, y:{domain:[-4,4],label:"y"}}); '
-  + 'dshViz.bind("#root", ({a}) => { plot.update({curves:[{label:"y",value:x=>a*x,keyPoints:[0]}]}); return {slope:a} }). '
-  + 'Use a named range input (name="a"), data-viz-keep on the root and <output data-viz-out="slope"></output>. '
-  + 'Choose the formula, bounds, labels and parameters for this question. Supply limits at removable holes, breaks:[x0] at jumps or poles, '
-  + 'highlight:[lo,hi] beside curves for a band. For discrete sequences use {samples:[[n,y],…]} for stems. '
-  + 'When length varies, keep a fixed sample-index axis, include zeros outside the active interval and leave room above and below the values. Update linked plots in the same bind. '
-  + 'Use custom HTML or SVG for other interactions. '
-  + 'Check units, normalization and any claimed invariant against the plotted quantity. For Fourier transforms, distinguish signed integrals, magnitude and energy. '
-  + 'Name each axis by its own quantity and unit. Normalizing amplitude leaves frequency in its original units. '
-  + 'After a successful render, explain the result. Reserve updates for substantive corrections and include the original title and path. '
-  + 'Write equations as LaTeX in <span data-viz-tex>\\frac{a}{b}</span> or <div data-viz-tex>…</div> for display math. '
-  + 'The card typesets them locally. Omit delimiters, imports and rendering scripts. Keep computation local. '
-  + 'For complex layouts, OpenUI syntax or custom style instructions, consult the visualize skill as needed. '
-  // Agents without a skill tool (the minimal preset exposes only a shell)
-  // still see this tool; left with an unloadable skill name they go looking
-  // through the user's home for anything called "visualize". Naming the file
-  // gives them the same contract and ends the search.
-  + `If this session has no skill tool, read the same contract from ${SKILL_BODY_PATH} `
-  + `(its relative paths resolve against ${SKILL_RESOURCE_DIR}) with a file or shell tool; `
-  + 'do not search for it anywhere else.'
+  'Use visualize proactively for relationships, comparisons and processes. Skip when prose suffices or the user requests text only. '
+  + 'HTML for plots, math and simulations. OpenUI for forms and tables. Use the user’s language. Auto-sized. Omit borders or use var(--border). '
+  + 'Reuse this pattern directly, no file lookup. '
+  + '<section id="lab" data-viz-keep><label>a<input type="range" name="a" min="1" max="4"></label>'
+  + '<output data-viz-out="a" data-viz-sig="6"></output><div id="p"></div></section>'
+  + '<script>const p=dshViz.plot("#p",[-2,2,"x"],[-8,8,"y"]);'
+  + 'dshViz.bind("#lab",({a})=>{p.update({curves:[{label:"y",value:x=>a*x,keyPoints:[0]}]})})</script> '
+  + 'Axes [min,max,label with units]. One plot per container, all updates in one bind. Return derived outputs by name. '
+  + 'Check units, normalization, signs and invariants. Compute exactly. For rounded results use <output data-viz-out="v" data-viz-approx></output> without a preceding =. '
+  + 'Supply removable limits, breaks:[x0] for poles or jumps, highlight:[lo,hi] beside curves for a band. '
+  + 'For stems use {samples:[[n,y],…]} with fixed padded axes. Show outside zeros for finite support. '
+  + 'HTML math: <span data-viz-tex>\\frac{x^{2}}{y}</span> inline, div for display. Raw TeX, no delimiters or imports. '
+  + 'Edit via update with shortest unique old_str in latest source. Preserve other views, data-viz-keep and input names. '
+  + 'Consult the visualize skill only for missing syntax or explicit style requests.'
+
+// Minimal hosts expose a shell without a skill tool. Keep their on-disk route
+// out of the normal teaching prompt, where it invites unrelated file reads.
+const DISK_CONTRACT =
+  ` Without a skill tool, read the same contract from ${SKILL_BODY_PATH} (references relative to ${SKILL_RESOURCE_DIR}) only if needed. `
+  + 'Please do not search for it anywhere else.'
 
 // A tool description alone was visible in the request but did not prompt
 // any calls on three visual teaching questions. Keep the decision in the
 // host's scoped guidance, which disappears when the tool is unavailable.
 const VISUAL_GUIDANCE = {
   order: 'WEB_SURFACE',
-  text: `When answering an explanatory question, decide how to show the underlying relationship before drafting the reply.
-If the question asks why a quantity changes with a parameter, how a signal changes between representations, or how a value propagates through a process, use visualize in this turn. This includes ordinary questions without a request for a diagram.
-For a familiar relationship, call visualize directly in your first response using the tool description. Skip skill and reference reads. Use one adjustable input, linked views and a short caption. For a mathematical relationship, put the defining equation in <div data-viz-tex> at the top of the HTML card. Place controls and live values before the plots. Aim for under 4000 characters of original HTML. Use the known formula and a single pass to compose the card. After a successful render, go straight to the explanation. Avoid cosmetic updates. Explain the key observation briefly and refer to the chart by name, without assuming its position in the chat.
-Respect requests for a short definition, a one-sentence answer, plain text, or source code. For these, answer in the requested format without a card.`,
+  text: 'For a short definition, one-sentence answer, plain text or code, omit cards. '
+    + 'In chat typeset math as $\\frac{a}{b}$ or $$e^{x}$$. Use stacked fractions and grouped powers, avoid slash notation and code spans. Never put data-viz tags in chat.\n'
+    + 'For parameter changes, linked views or processes, use visualize in this turn. For familiar topics call visualize directly first. Skip skill and reference reads, even for multiple plots. One compact card, minimal CSS. '
+    + 'Put <div data-viz-tex> at the top of the HTML card, then controls and readouts. Check a known value and the signed slope. Zero gradient means zero first-order change, not independence. Mark rounded values ≈. '
+    + 'After success briefly explain what to try by chart name. Skip cosmetic updates. For edits patch only the target via update. Keep path, title, mode, backend and settings. Clarify ambiguous targets.',
 } as const
 
 /** How the tool embeds `data-viz-src` images (images.ts). */
@@ -136,39 +126,37 @@ export function visualizeTool(
   const fetchUrl = images.fetchUrl ?? urlFetcher({ maxRedirects: imageLimits.maxRedirects })
   const prompt = ctx.get?.('systemPrompt') as { getSectionOrder?: (name: string) => number | undefined } | undefined
   const supportsGuidance = typeof prompt?.getSectionOrder?.(VISUAL_GUIDANCE.order) === 'number'
+  // The desktop installs the skill tool after this definition is captured.
+  // Its scoped prompt already carries the contract. Only legacy hosts
+  // without guidance or a registered skill need filesystem directions.
+  const needsDisk = !supportsGuidance && !ctx.tools?.getRegistration?.('skill')
   return defineTool({
     name: VISUALIZE_TOOL_NAME,
-    description: DESCRIPTION + styleToolNote(currentStyle()),
+    description: DESCRIPTION + (needsDisk
+      ? DISK_CONTRACT + styleToolNote(currentStyle())
+      : ` The host applies the "${currentStyle()}" card style automatically.`),
     ...supportsGuidance ? { guidance: VISUAL_GUIDANCE } : {},
     parameters: {
       action: {
         type: 'string',
         enum: ['create', 'update'],
         description:
-          '`create` (default) renders a new card from `source`. `update` patches the card at `path`, '
-          + 'with the original `title` and `mode`, replacing `old_str` with `new_str` — use it for a correction touching fewer than 20 lines in '
-          + 'fewer than 5 places, and at most 4 times per reply; re-create the card for anything larger.',
+          'Create from source (default) or update by exact replacement (<20 lines in <5 places, max 4 updates per reply). Recreate larger changes.',
       },
       backend: {
         type: 'string',
         enum: registry.ids(),
         description:
-          'Which renderer draws the card. `html` takes an inline HTML fragment in `source`; '
-          + '`openui` takes an openui-lang program in `source`. Omit to use `'
-          + (registry.defaultBackend()?.id ?? 'html') + '`.',
+          'Use html for an inline fragment or openui for an openui-lang program. Default ' + (registry.defaultBackend()?.id ?? 'html') + '.',
       },
       source: {
         type: 'string',
         description:
-          'create only, required: the surface to render. For backend `html`, use an inline HTML fragment '
-          + '(markup, style and script — no document skeleton). '
-          + 'For backend `openui`, use the openui-lang program. '
-          + 'For a workspace image or a web image off the CDN allowlist, write '
-          + '<img data-viz-src="figs/plot.png"> or <img data-viz-src="https://…"> and the tool embeds it.',
+          'Required on create. HTML markup, style and script without a document wrapper, or an OpenUI program. Embed local or non-CDN images with <img data-viz-src="path or https URL">.',
       },
       fragment: {
         type: 'string',
-        description: 'Deprecated alias of `source`, kept so calls written before the fork still run.',
+        description: 'Deprecated alias of source.',
       },
       title: {
         type: 'string',
@@ -178,29 +166,23 @@ export function visualizeTool(
         type: 'string',
         enum: [...VISUALIZE_MODES],
         description:
-          'Surface: `inline` (default) fits the chat column; `wide` for compact panels that must sit side by side; '
-          + '`page` for a full standalone page (≥1280px wide, any height) the user opens in its own tab from a '
-          + 'launcher card. On update, restate the mode the card was created with.',
+          'inline (default), wide for side-by-side panels or page for a separate tab (≥1280px wide). Repeat original mode on update.',
       },
       summary: {
         type: 'string',
-        description:
-          'page mode: one short line under the launcher title saying what the page lets the user do. '
-          + 'Restate it on update.',
+        description: 'Page launcher caption. Repeat on update.',
       },
       path: {
         type: 'string',
-        description: 'update only, required: path of the card to patch, exactly as its own call reported it.',
+        description: 'Update requires the exact original result path.',
       },
       old_str: {
         type: 'string',
-        description:
-          'update only, required: the exact card text to replace, whitespace included. It must appear '
-          + 'exactly once — keep it as short as stays unique.',
+        description: 'Update requires one exact match including whitespace.',
       },
       new_str: {
         type: 'string',
-        description: 'update only, required: the replacement text. Empty deletes the matched region.',
+        description: 'Update requires replacement text. Empty deletes.',
       },
     },
     output: {
@@ -258,6 +240,7 @@ export function visualizeTool(
         // The flat pre-fork fields stay beside it: the reader that draws the
         // cards already in a session log reads these, and so does this one.
         kind: value.backend === 'html' ? 'visualize' : 'intelligent_ui',
+        ...value.action === 'update' && value.backend === 'html' ? { action: 'update' } : {},
         ...value.backend === 'html'
           ? { fragment: value.source }
           : { program: value.source },
@@ -344,7 +327,9 @@ export function visualizeTool(
         throw error
       }
       const sizeBytes = gate?.sizeBytes ?? routed.sizeBytes
-      const warnings = [gate?.warnings ?? '', formatWarnings(routed.warnings)].filter(text => text.length > 0).join('\n')
+      // The HTML gate already formats the same lint diagnostics with source
+      // excerpts and patch provenance. Other renderers report through dispatch.
+      const warnings = gate?.warnings ?? formatWarnings(routed.warnings)
       // A create takes a content-addressed name — <slug>-<hash>.<style>.html —
       // so re-rendering identical bytes in the same style reuses its name. An
       // update keeps the style its card was created with, which that name

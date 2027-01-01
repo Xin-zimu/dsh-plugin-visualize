@@ -1,0 +1,11 @@
+pnpm exec vitest run tests/frame-helpers.spec.ts
+
+ RUN  v4.1.10 D:/Deepseek WorkSpace/dsh-plugin-visualize
+
+
+ Test Files  1 passed (1)
+      Tests  33 passed (33)
+   Start at  16:11:02
+   Duration  2.69s (transform 183ms, setup 0ms, import 702ms, tests 1.85s, environment 0ms)
+
+exit 0

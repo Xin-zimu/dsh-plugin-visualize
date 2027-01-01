@@ -1,0 +1,11 @@
+Second instance requested primary window activation. Exited=True
+pid=18300 parent=27216 type=main/other responsive=True window=True
+pid=22504 parent=18300 type=gpu-process responsive=True window=False
+pid=21216 parent=18300 type=utility responsive=True window=False
+pid=26736 parent=18300 type=renderer responsive=True window=False
+pid=1004 parent=18300 type=host responsive=True window=False
+pid=19792 parent=1004 type=app.asar responsive=True window=False
+new crash reports=0
+patch SHA256=32114A52BDC727E1CEAE547C7674CCCADB45BDA6FACCC5C93DFE7D548183A1F8
+capture=2027-01-01 15:29:31
+host loopback GET / status=401 contentType=text/html

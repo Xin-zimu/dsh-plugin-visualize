@@ -1,0 +1,34 @@
+
+ RUN  v4.1.10 <repo>
+
+ ❯ tests/turn-cards.spec.tsx (30 tests | 1 failed | 29 skipped) 74ms
+     × updates the original card on both surfaces, suppressing the later copy even after replay 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/turn-cards.spec.tsx > cross-turn HTML repair > updates the original card on both surfaces, suppressing the later copy even after replay
+AssertionError: expected <iframe …(5)></iframe>
+…(1) to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ check tests/turn-cards.spec.tsx:281:47
+    279|     </>))
+    280|     const check = () => {
+    281|       expect(host.querySelectorAll('iframe')).toHaveLength(1)
+       |                                               ^
+    282|       expect(host.querySelector('[data-turn="1"] iframe')?.getAttribut…
+    283|       expect(host.querySelector('[data-turn="2"] iframe')).toBeNull()
+ ❯ tests/turn-cards.spec.tsx:292:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 skipped (30)
+   Start at  23:29:21
+   Duration  2.15s (transform 384ms, setup 0ms, import 1.39s, tests 74ms, environment 494ms)

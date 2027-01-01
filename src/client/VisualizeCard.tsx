@@ -49,17 +49,19 @@ import {
 } from '../fragment.ts'
 import { OpenUICard, stateKeyFor } from './OpenUICard.tsx'
 import { ToolCard } from './tool-card-visibility.tsx'
+import { useCardRevision } from './card-revisions.ts'
 import { buildFrameDoc, HEIGHT_MESSAGE_TYPE, type FrameVariant } from '../shell.ts'
 import { PROMPT_INTERVAL_MS, readerIsInFrame, readPromptMessage, type PromptSink } from './prompt-bridge.ts'
 import { buildWindowDoc, FRAME_SANDBOX } from '../window-doc.ts'
-import { resolveTheme } from './theme.ts'
+import { resolveTheme, useThemeTick } from './theme.ts'
+import { Preview } from './StreamingPreview.tsx'
 import { liveStyle, noteSettledStyle } from './style.ts'
 import { useCardImages } from './images.ts'
 import { cardStateKey, cardStates, readStateMessage } from './card-state.ts'
 
 /** Iframe height bounds; content beyond the cap scrolls inside the frame. */
 const MIN_HEIGHT = 48
-const HEIGHT_CAP: Record<VisualizeMeta['mode'], number> = { inline: 800, wide: 1200, page: 800 }
+const HEIGHT_CAP: Record<VisualizeMeta['mode'], number> = { inline: 1200, wide: 1200, page: 800 }
 
 const headerStyle: CSSProperties = {
   display: 'flex',
@@ -79,6 +81,7 @@ const headerStyle: CSSProperties = {
  * the frame past the transcript.
  */
 const cardStyle: CSSProperties = { minWidth: 0, maxWidth: '100%' }
+const PLOT_WIDTHS = [840, 1080, 1320] as const
 
 /** Title keeps its width until it alone fills the row; the path yields first. */
 const titleStyle: CSSProperties = {
@@ -201,29 +204,7 @@ function firstResultLine(content: readonly { type: string; text?: string }[]): s
   return 'visualization failed'
 }
 
-/**
- * Re-render trigger for host theme switches: bumped whenever the host flips
- * appearance, so each frame document re-resolves the bridged palette.
- * @returns a counter that changes on every theme change.
- */
-export function useThemeTick(): number {
-  const [themeTick, setThemeTick] = useState(0)
-  useEffect(() => {
-    const bump = () => setThemeTick(tick => tick + 1)
-    const observer = new MutationObserver(bump)
-    // Both mount points: DSH toggles dark via a body attribute, other hosts
-    // conventionally re-theme via root-element attributes.
-    observer.observe(document.documentElement, { attributes: true })
-    observer.observe(document.body, { attributes: true })
-    const media = matchMedia('(prefers-color-scheme: dark)')
-    media.addEventListener('change', bump)
-    return () => {
-      observer.disconnect()
-      media.removeEventListener('change', bump)
-    }
-  }, [])
-  return themeTick
-}
+export { useThemeTick } from './theme.ts'
 
 /** One built frame document and the scheme baked into it. */
 interface FrameDoc {
@@ -276,7 +257,7 @@ function useFrameDoc(
   return useMemo(() => {
     const doc = buildFrameDoc({
       fragment: meta.fragment, title: meta.title, themeVars: theme.themeVars, colorScheme: theme.colorScheme,
-      reportToken, variant, style: meta.style, promptable, savedState, savesState,
+      reportToken, variant, style: meta.style, promptable, savedState, savesState, inlinePlots: meta.mode === 'inline',
     })
     return { doc, colorScheme: theme.colorScheme }
   }, [meta, reportToken, variant, promptable, theme, savedState, savesState])
@@ -342,7 +323,7 @@ interface FrameProps {
 }
 
 /** The sandboxed frame, sized to its content's reported height up to the mode's cap. */
-function SizedFrame({ meta, callId, prompt, stateKey }: FrameProps) {
+function SizedFrame({ meta, callId, prompt, stateKey, onPlots }: FrameProps & { onPlots?: (count: number) => void }) {
   const [height, setHeight] = useState(MIN_HEIGHT)
   const frameRef = useRef<HTMLIFrameElement | null>(null)
   usePromptRelay(frameRef, callId, prompt)
@@ -351,14 +332,19 @@ function SizedFrame({ meta, callId, prompt, stateKey }: FrameProps) {
     const onMessage = (event: MessageEvent) => {
       const data: unknown = event.data
       if (typeof data !== 'object' || data === null) return
-      const report = data as { type?: unknown; token?: unknown; height?: unknown }
+      if (!frameRef.current || event.source !== frameRef.current.contentWindow) return
+      const report = data as { type?: unknown; token?: unknown; height?: unknown; plots?: unknown }
       if (report.type !== HEIGHT_MESSAGE_TYPE || report.token !== callId) return
       if (typeof report.height !== 'number' || !Number.isFinite(report.height)) return
-      setHeight(Math.max(MIN_HEIGHT, Math.min(Math.ceil(report.height), HEIGHT_CAP[meta.mode])))
+      const plots = meta.mode === 'inline' && typeof report.plots === 'number'
+        && Number.isSafeInteger(report.plots) && report.plots > 0 ? Math.min(3, report.plots) : 0
+      onPlots?.(plots)
+      const cap = plots >= 2 ? 1440 : HEIGHT_CAP[meta.mode]
+      setHeight(Math.max(MIN_HEIGHT, Math.min(Math.ceil(report.height), cap)))
     }
     addEventListener('message', onMessage)
     return () => removeEventListener('message', onMessage)
-  }, [callId, meta.mode])
+  }, [callId, meta.mode, onPlots])
   const { doc, colorScheme } = useFrameDoc(
     meta, callId, variantOf(meta), prompt !== undefined, stateKey === undefined ? undefined : { key: stateKey, saves: true },
   )
@@ -384,11 +370,13 @@ function SizedFrame({ meta, callId, prompt, stateKey }: FrameProps) {
 export function Frame({ meta: persisted, callId, prompt, stateKey }: FrameProps) {
   // Every surface below builds from this meta, images already embedded.
   const meta = useCardImages(persisted)
+  const [plots, setPlots] = useState(0)
   if (meta === undefined) return <div style={headerStyle}>{persisted.title} · {loadingImagesLabel()}</div>
   if (meta.mode === 'page') return <PageLauncher meta={meta} callId={callId} prompt={prompt} stateKey={stateKey} />
   const label = openLabel()
   return (
-    <div style={cardStyle}>
+    <div style={meta.mode === 'inline'
+      ? { ...cardStyle, width: '100%', maxWidth: PLOT_WIDTHS[Math.max(0, plots - 1)] } : cardStyle}>
       <div style={headerStyle} title={meta.path === '' ? meta.title : meta.path}>
         <span style={titleStyle}>{meta.title}</span>
         {meta.path !== '' && <span style={pathStyle}>{meta.path}</span>}
@@ -402,7 +390,7 @@ export function Frame({ meta: persisted, callId, prompt, stateKey }: FrameProps)
           <OpenIcon />
         </button>
       </div>
-      <SizedFrame meta={meta} callId={callId} prompt={prompt} stateKey={stateKey} />
+      <SizedFrame meta={meta} callId={callId} prompt={prompt} stateKey={stateKey} onPlots={setPlots} />
     </div>
   )
 }
@@ -578,12 +566,16 @@ function PageLauncher({ meta, callId, prompt, stateKey }: FrameProps) {
  * the fragment in the call's own arguments for nested dispatches — mounts
  * the frame. Only a settled card relays prompts.
  */
-export function VisualizeCard({ callId, block, visualizePrompt, visualizeSession }: ToolCallViewProps & VisualizePromptInjected) {
+export function VisualizeCard({ callId, block, useChat, visualizePrompt, visualizeSession }: ToolCallViewProps & VisualizePromptInjected) {
   // dsh 0.1.7 adds a preparing phase whose block carries no arguments yet.
   const argsRaw = 'kind' in block ? block.call?.argsRaw : 'argsRaw' in block ? block.argsRaw : undefined
   if (!('kind' in block)) {
     const live = visualizeMetaFromArgs(argsRaw)
-    if (live !== undefined) return <Frame meta={{ ...live, style: liveStyle() }} callId={callId} />
+    // Current hosts use the dock through tool/result. Older tool rows that
+    // supply raw arguments use the same inert preview in their own slot.
+    if (live !== undefined && !('phase' in block) && argsRaw !== undefined) {
+      return <Preview key={callId} argsRaw={argsRaw} callId={callId} />
+    }
     const streamingProgram = openuiMetaFromArgs(argsRaw)
     if (streamingProgram !== undefined) return <OpenUICard meta={{ ...streamingProgram, style: liveStyle() }} />
     return <div style={headerStyle}>Visualize · rendering…</div>
@@ -615,9 +607,19 @@ export function VisualizeCard({ callId, block, visualizePrompt, visualizeSession
     // show the durable result text instead of guessing at markup.
     return <div style={headerStyle}>{firstResultLine(block.content)}</div>
   }
+  return <HtmlToolCard meta={meta} callId={callId} useChat={useChat} visualizePrompt={visualizePrompt} visualizeSession={visualizeSession} />
+}
+
+function HtmlToolCard({ meta, callId, useChat, visualizePrompt, visualizeSession }: VisualizePromptInjected & {
+  meta: VisualizeMeta
+  callId: string
+  useChat: ToolCallViewProps['useChat']
+}) {
+  const current = useCardRevision(useChat, callId, meta)
+  if (current === null) return null
   return (
     <ToolCard session={visualizeSession} callId={callId}>
-      <Frame meta={meta} callId={callId} prompt={visualizePrompt} stateKey={cardStateKey(visualizeSession, meta.path, callId)} />
+      <Frame meta={current} callId={callId} prompt={visualizePrompt} stateKey={cardStateKey(visualizeSession, meta.path, callId)} />
     </ToolCard>
   )
 }

@@ -14,7 +14,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { STREAM_KEY, streamDefinition } from '../src/client/StreamingPreview.tsx'
-import { turnCardsDefinition } from '../src/client/TurnCards.tsx'
+import { TURN_CARDS_KEY, turnCardsDefinition } from '../src/client/TurnCards.tsx'
 
 interface Assembler {
   replaceWindow(entries: readonly unknown[], hasMore: boolean): unknown
@@ -139,5 +139,46 @@ describe('stream Definition inside the real assembler', () => {
     assembler.append(toolCall(3, 1, 'v'))
     assembler.flush()
     expect(streamOf(assembler, 1)).toBeUndefined()
+  })
+
+  it('hands two calls separated by prose to settled cards and replays only their results', () => {
+    const assembler = assemble()
+    const start = [turnStart(1, 1), stepStart(2, 1, 1)]
+    const first = '{"source":"<h2>First</h2>"}'
+    const second = '{"source":"<h2>Second</h2>"}'
+    const call = (seq: number, id: string, args: string) =>
+      durable(seq, 'tool/call', { turn: 1, step: 1, callId: id, name: 'visualize', arguments: args })
+    const result = (seq: number, id: string) => durable(seq, 'tool/result', {
+      turn: 1, step: 1, message: { source: { callId: id } },
+      meta: { kind: 'visualize', title: id, mode: 'inline', path: id + '.html', fragment: '<p>' + id + '</p>' },
+    })
+    const entries = [
+      ...start, call(3, 'one', first), result(4, 'one'),
+      durable(5, 'assistant/message', { turn: 1, step: 2, message: { content: [{ type: 'text', text: 'Next' }] } }),
+      stepStart(6, 1, 3), call(7, 'two', second), result(8, 'two'),
+      durable(9, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ]
+    assembler.replaceWindow(start, false)
+    assembler.append(live(2, 1, 1, delta(0, first, { id: 'one', name: 'visualize' })))
+    assembler.flush()
+    expect(streamOf(assembler, 1)).toEqual({ callId: 'one', argsRaw: first })
+    for (const entry of entries.slice(2, 6)) assembler.append(entry)
+    assembler.flush()
+    expect(streamOf(assembler, 1)).toBeUndefined()
+    assembler.append(entries[6])
+    assembler.flush()
+    expect(streamOf(assembler, 1)).toEqual({ callId: 'two', argsRaw: second })
+    for (const entry of entries.slice(7)) assembler.append(entry)
+    assembler.flush()
+    const replay = assemble()
+    replay.replaceWindow(entries, false)
+    replay.flush()
+    for (const view of [assembler, replay]) {
+      expect(streamOf(view, 1)).toBeUndefined()
+      const index = (view as unknown as { locationIndex: { snapshot(): { turns: ReadonlyMap<number, { data: { get(key: string): unknown } }> } } }).locationIndex
+      expect(index.snapshot().turns.get(1)?.data.get(TURN_CARDS_KEY)).toMatchObject({
+        cards: [{ callId: 'one', meta: { fragment: '<p>one</p>' } }, { callId: 'two', meta: { fragment: '<p>two</p>' } }],
+      })
+    }
   })
 })

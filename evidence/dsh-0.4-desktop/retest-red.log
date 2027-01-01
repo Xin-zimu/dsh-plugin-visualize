@@ -1,0 +1,57 @@
+pnpm exec vitest run tests/tool.spec.ts
+
+ RUN  v4.1.10 D:/Deepseek WorkSpace/dsh-plugin-visualize
+
+ ❯ tests/tool.spec.ts (13 tests | 2 failed) 84ms
+     × registers at startup before DSH selects a tool registry for the agent 6ms
+     × avoids filesystem detours on a skill-enabled host and teaches signed and approximate results 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/tool.spec.ts > visualizeTool description > registers at startup before DSH selects a tool registry for the agent
+ToolRegistryUnavailableError: The selected tool registry is unavailable. Load a native or PTC tool registry in this composition before running the agent.
+ ❯ Proxy.selectBaseRoot ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+dsh-tools@0.4._3abb247c647b3fc450a92be241d73334/node_modules/@deepseek-ai/dsh-tools/lib/index.js:763:42
+ ❯ Object.apply ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+cordis@4.3.0/node_modules/@deepseek-ai/cordis/lib/index.js:124:36
+ ❯ Proxy.selectRoot ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+dsh-tools@0.4._3abb247c647b3fc450a92be241d73334/node_modules/@deepseek-ai/dsh-tools/lib/index.js:773:21
+ ❯ Object.apply ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+cordis@4.3.0/node_modules/@deepseek-ai/cordis/lib/index.js:124:36
+ ❯ ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+dsh-tools@0.4._3abb247c647b3fc450a92be241d73334/node_modules/@deepseek-ai/dsh-tools/lib/index.js:664:35
+ ❯ Proxy.callRoot ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+dsh-tools@0.4._3abb247c647b3fc450a92be241d73334/node_modules/@deepseek-ai/dsh-tools/lib/index.js:694:11
+ ❯ Object.apply ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+cordis@4.3.0/node_modules/@deepseek-ai/cordis/lib/index.js:124:36
+ ❯ Proxy.get ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+dsh-tools@0.4._3abb247c647b3fc450a92be241d73334/node_modules/@deepseek-ai/dsh-tools/lib/index.js:664:15
+ ❯ Object.apply ../../Deepseek%20WorkSpace/dsh-plugin-visualize/node_modules/.pnpm/@deepseek-ai+cordis@4.3.0/node_modules/@deepseek-ai/cordis/lib/index.js:124:36
+ ❯ visualizeTool src/core/legacy-tool.ts:128:33
+    126|   const prompt = ctx.get?.('systemPrompt') as { getSectionOrder?: (nam…
+    127|   const supportsGuidance = typeof prompt?.getSectionOrder?.(VISUAL_GUI…
+    128|   const hasSkill = !!ctx.tools?.get?.('skill')
+       |                                 ^
+    129|   return defineTool({
+    130|     name: VISUALIZE_TOOL_NAME,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/tool.spec.ts > visualizeTool description > avoids filesystem detours on a skill-enabled host and teaches signed and approximate results
+AssertionError: expected 'Use visualize proactively for relatio…' not to match /\.md\b|DSH_HOME|<workspace>/
+
+- Expected:
+/\.md\b|DSH_HOME|<workspace>/
+
++ Received:
+"Use visualize proactively for relationships, comparisons and processes. Skip when prose suffices or the user requests text only. Use HTML for plots, math or simulations, OpenUI for standard controls and tables. Use the user’s language. Plots auto-size. Omit fixed dimensions and borders or use var(--border). Adapt this HTML pattern in one pass. <section id=\"lab\" data-viz-keep><label>a<input type=\"range\" name=\"a\" min=\"1\" max=\"4\"></label><output data-viz-out=\"a\" data-viz-sig=\"6\"></output><div id=\"p\"></div></section><script>const p=dshViz.plot(\"#p\",[-2,2,\"x\"],[-8,8,\"y\"]);dshViz.bind(\"#lab\",({a})=>{p.update({curves:[{value:x=>a*x,keyPoints:[0]}]})})</script> Axes [min,max,label with units]. Return derived readouts by name from bind. Update linked views together. Check units, normalization and invariants. Separate signed quantities, magnitudes and energy. Compute exactly, round only for display. Add data-viz-approx to approximate outputs. Supply removable limits, breaks:[x0] for poles or jumps, highlight:[lo,hi] beside curves for a band. For stems use {samples:[[n,y],…]} with fixed padded axes. Show outside zeros for finite support. Only inside HTML source use <span data-viz-tex>…</span> or <div data-viz-tex>…</div> for raw LaTeX without delimiters or imports. Compute locally. Edit via update with the shortest unique old_str in the latest source. Preserve other views, data-viz-keep and input names. Only consult the visualize skill for missing syntax or explicit style requests. Without a skill tool, read the same contract from D:\\Deepseek WorkSpace\\dsh-plugin-visualize\\assets\\visualize-skill.md (references relative to D:\\Deepseek WorkSpace\\dsh-plugin-visualize\\assets\\) only if needed. Please do not search for it anywhere else. The host applies the \"whale\" card style automatically. Only for explicit style requests without the skill tool, see D:\\Deepseek WorkSpace\\dsh-plugin-visualize\\assets\\styles\\whale.md and user overrides (<DSH_HOME>\\visualize\\style.md, then <workspace>\\.dsh\\visualize-style.md)."
+
+ ❯ tests/tool.spec.ts:239:34
+    237|     } as unknown as Context
+    238|     const tool = visualizeTool(host, 100000)
+    239|     expect(tool.description).not.toMatch(/\.md\b|DSH_HOME|<workspace>/)
+       |                                  ^
+    240|     expect(tool.description).toContain('"whale" card style')
+    241|     expect(tool.description).toContain('data-viz-approx')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  15:14:43
+   Duration  2.13s (transform 886ms, setup 0ms, import 1.59s, tests 84ms, environment 0ms)
+
+exit 1

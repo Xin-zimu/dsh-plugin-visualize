@@ -1,8 +1,13 @@
 /** Trusted frame code, embedded in the same closure as bind and fontsReady. */
 export const plotScript = String.raw`
-function plot(target, options) {
+function plot(target, options, yAxis) {
+  function axis(tuple) {
+    if (!Array.isArray(tuple)) throw new TypeError('plot needs x and y axis arrays');
+    return { domain: [tuple[0], tuple[1]], label: tuple[2] };
+  }
   var root = typeof target === 'string' ? document.querySelector(target) : target;
-  var x = options.x, y = options.y;
+  var x = Array.isArray(options) ? axis(options) : options.x;
+  var y = Array.isArray(options) ? axis(yAxis) : options.y;
   function span(axis) {
     var range = axis.domain;
     var length = range[1] - range[0];
@@ -18,8 +23,30 @@ function plot(target, options) {
     parent.appendChild(node);
     return node;
   }
-  var svg = element(root, 'svg', { role: 'img', width: '100%' });
+  var svg = element(root, 'svg', { role: 'img', width: '100%', 'data-viz-plot': '' });
   svg.style.display = 'block';
+  // HTML permits inline MathML and wraps by series on narrow cards.
+  var legend = document.createElement('div'), lastLabels;
+  legend.setAttribute('data-viz-legend', '');
+  legend.setAttribute('aria-hidden', 'true'); // The SVG already names the series.
+  function updateLegend(curves) {
+    var labels = curves.map(function (c) { return c.label ? String(c.label) : ''; });
+    if (lastLabels && lastLabels.length === labels.length &&
+        labels.every(function (v, i) { return v === lastLabels[i]; })) return;
+    lastLabels = labels;
+    legend.replaceChildren();
+    labels.forEach(function (label, i) {
+      if (!label) return;
+      var entry = document.createElement('span');
+      entry.style.setProperty('--legend-color', 'var(--viz-series-' + (i + 1) + ')');
+      var caption = document.createElement('span');
+      caption.textContent = label;
+      entry.appendChild(caption);
+      legend.appendChild(entry);
+    });
+    if (legend.childElementCount) svg.after(legend);
+    else legend.remove();
+  }
   var pending = null, data, disposed = false;
   function schedule() {
     if (!disposed && data && pending === null) pending = requestAnimationFrame(draw);
@@ -41,6 +68,7 @@ function plot(target, options) {
     resize.disconnect();
     removal.disconnect();
     if (pending !== null) cancelAnimationFrame(pending);
+    legend.remove();
     svg.remove();
   }
   fontsReady((x.label || '') + (y.label || ''), root).then(schedule);
@@ -54,13 +82,20 @@ function plot(target, options) {
     for (var i = 0; i <= count; i++) {
       var v = (first + i) * step;
       if (v > axis.domain[1]) break;
-      if (v >= axis.domain[0]) values.push(v);
+      if (v >= axis.domain[0] && v !== values[values.length - 1]) values.push(v);
     }
     return values;
   }
-  function label(value) {
-    var n = Number(value.toPrecision(6));
-    return Math.abs(n) >= 1e5 || (n && Math.abs(n) < 0.001) ? n.toExponential(2) : String(n);
+  function tickLabels(values) {
+    // Preserve the step on offset axes without showing floating-point noise.
+    var step = values.length > 1 ? values[1] - values[0] : 0;
+    return values.map(function (v) {
+      if (v === 0) return '0';
+      var exp = Math.abs(v) >= 1e5 || Math.abs(v) < 0.001;
+      var digits = step ? Math.ceil(Math.log10(Math.abs(v) / step)) + 1 : 17;
+      var n = Number(v.toPrecision(Math.min(17, Math.max(exp ? 3 : 6, digits))));
+      return exp ? n.toExponential() : String(n);
+    });
   }
   function draw() {
     pending = null;
@@ -84,8 +119,8 @@ function plot(target, options) {
     var height = Math.max(140, Math.min(300, Math.round(width * 0.48)));
     var yt = ticks(y, dy, Math.floor(height / (row * 1.5)));
     var left = 12;
-    var labels = yt.map(function (v) {
-      var node = text(label(v), 0, 0, 'end');
+    var labels = tickLabels(yt).map(function (v) {
+      var node = text(v, 0, 0, 'end');
       left = Math.max(left, Math.ceil(measure(node)) + 9);
       return node;
     });
@@ -105,9 +140,11 @@ function plot(target, options) {
     line(left, top + height, left + w, top + height, 'var(--viz-axis)');
     var bottom = top + height + row;
     var end = -Infinity;
-    ticks(x, dx, Math.max(2, Math.min(12, Math.floor(w / 56)))).forEach(function (v) {
+    var xt = ticks(x, dx, Math.max(2, Math.min(12, Math.floor(w / 56))));
+    var xl = tickLabels(xt);
+    xt.forEach(function (v, index) {
       var pos = left + px(v);
-      var node = text(label(v), pos, bottom, 'middle');
+      var node = text(xl[index], pos, bottom, 'middle');
       var half = measure(node) / 2;
       if (pos - half < end + 8 || pos - half < 0 || pos + half > width) return node.remove();
       end = pos + half;
@@ -128,21 +165,9 @@ function plot(target, options) {
           height: height, fill: series(0), opacity: 0.12 });
       }
     }
-    var legendX = 4;
+    updateLegend(curves);
     curves.forEach(function (curve, index) {
       var stroke = series(index);
-      if (curve.label) {
-        var legend = text(curve.label, 0, 0, 'start');
-        var space = measure(legend) + 36;
-        if (legendX === 4 || legendX + space > width) {
-          bottom += row;
-          legendX = 4;
-        }
-        line(legendX, bottom - size / 3, legendX + 16, bottom - size / 3, stroke);
-        legend.setAttribute('x', legendX + 22);
-        legend.setAttribute('y', bottom);
-        legendX += space;
-      }
       function visible(v) { return Number.isFinite(v) && v >= x.domain[0] && v <= x.domain[1]; }
       function ordinate(value) {
         return Math.max(-1e6, Math.min(1e6, py(value)));

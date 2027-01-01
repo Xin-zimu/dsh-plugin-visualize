@@ -88,6 +88,16 @@ describe('stream definition', () => {
     expect(value?.value).toEqual({ callId: 'v', argsRaw: '{"fragment":"<p>ok</p>"}' })
   })
 
+  it('keeps the current source until the result, then ignores late chunks and clears on cancellation', () => {
+    const live = delta(1, 0, '{"source":"<div>first', { id: 'v', name: 'visualize' })
+    const args = '{"source":"<div>final</div>"}'
+    const call = { type: 'tool/call', seq: 2, data: { turn: 2, callId: 'v', name: 'visualize', arguments: args } } as never
+    const result = { type: 'tool/result', seq: 3, data: { turn: 2, message: { source: { callId: 'v' }, isError: true } } } as never
+    expect(publish([live, call])?.value).toEqual({ callId: 'v', argsRaw: args })
+    expect(publish([live, call, result, delta(4, 0, 'late', { id: 'v', name: 'visualize' })])).toBeNull()
+    expect(publish([live, { type: 'turn/end', seq: 2, data: { turn: 2, reason: { kind: 'aborted' } } } as never])).toBeNull()
+  })
+
   it('publishes Turn data only, reusing the previous value while unchanged', () => {
     const def = streamDefinition
     const state = def.start({} as never, { event: delta(1, 0, '{', { id: 'v', name: 'visualize' }), role: 'start' } as never, {} as never)

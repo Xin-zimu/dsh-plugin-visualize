@@ -1,6 +1,13 @@
 # Test plan
 
-## The baseline, and why it is red
+## Current checks
+
+Run `pnpm run check` for this checkout. See the latest [session log](../../session-log.md)
+for the measured result. [Stage 6](../../evidence/stage-6/) superseded the inherited
+failure allowance. A new failure requires investigation. The four Windows
+symlink tests can skip if the runner lacks the required privilege.
+
+## Historical baseline from Stage 1
 
 On Windows the inherited suite has **15 pre-existing failures out of 441**. They
 are not caused by this fork: the same 15 fail, byte for byte, in the pristine
@@ -18,11 +25,11 @@ Two root causes:
 The upstream CI runs on `ubuntu-latest` only, which is why this is invisible
 upstream.
 
-**The rule:** the fork's failure set must stay *identical* to the baseline's.
+During Stage 1 the fork's failure set had to match the baseline.
 A new failure is a regression; a "fixed" baseline failure must be called out
 in `session-log.md`.
 
-## Current result
+## Stage 1 comparison
 
 | Suite | Result | Evidence |
 | --- | --- | --- |

@@ -1,12 +1,9 @@
 /**
  * Live streaming preview docked under the composer: while the model is still
  * generating a `visualize` call, the accumulated argument stream is parsed for
- * the fragment prefix and rendered into the same sandboxed frame the settled
- * card uses — complete scripts run, a still-open trailing script is held back
- * until its closing tag streams in (a half-streamed script body is almost
- * never valid JavaScript). Renders nothing when no `visualize` call is
- * streaming; once the call settles the preview unmounts and the transcript
- * card takes over.
+ * the fragment prefix and rendered in a read-only sandbox. Only the settled
+ * transcript card runs fragment scripts. The dock releases its preview on
+ * the tool result, cancellation or end of the turn.
  *
  * Source: from dsh 0.1.2 the session snapshot no longer carries the streaming
  * partial, and the host's own projections of the argument stream differ per
@@ -33,7 +30,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import { extractStreamingFragment, trimStreamingScripts, VISUALIZE_TOOL_NAME } from '../fragment.ts'
 import { buildStreamShellDoc, HEIGHT_MESSAGE_TYPE, STREAM_MESSAGE_TYPE } from '../shell.ts'
-import { resolveTheme } from './theme.ts'
+import { resolveTheme, useThemeTick } from './theme.ts'
 import { liveStyle } from './style.ts'
 
 /** Definition kind and Turn data key; namespaced by package to stay unique. */
@@ -64,6 +61,9 @@ interface StreamState {
   readonly turn: number
   /** Unsettled calls in stream order. */
   readonly calls: readonly StreamedCall[]
+  /** Calls whose arguments are authoritative. Late deltas cannot reopen them. */
+  readonly closed: ReadonlySet<string>
+  readonly ended: boolean
 }
 
 /** One argument chunk, already checked: `final` marks a settled block's full text. */
@@ -80,7 +80,8 @@ interface CallChunk {
 type StreamInput =
   | { readonly kind: 'turn'; readonly turn: number }
   | { readonly kind: 'chunk'; readonly turn: number; readonly chunk: CallChunk }
-  | { readonly kind: 'call'; readonly turn: number; readonly callId: string }
+  | { readonly kind: 'call'; readonly turn: number; readonly callId: string; readonly argsRaw?: string }
+  | { readonly kind: 'end'; readonly turn: number }
 
 const isIndex = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
@@ -126,7 +127,17 @@ function streamInput(event: { readonly type: string; readonly data?: unknown }):
   if (!isRecord(data) || !isIndex(data.turn)) return undefined
   const turn = data.turn
   if (event.type === 'turn/start') return { kind: 'turn', turn }
-  if (event.type === 'tool/call') return { kind: 'call', turn, callId: idOf(data.callId) }
+  if (event.type === 'turn/end') return { kind: 'end', turn }
+  if (event.type === 'tool/result' && isRecord(data.message) && isRecord(data.message.source)) {
+    return { kind: 'call', turn, callId: idOf(data.message.source.callId) }
+  }
+  if (event.type === 'tool/call') {
+    const callId = idOf(data.callId)
+    return data.name === VISUALIZE_TOOL_NAME && typeof data.arguments === 'string'
+      && extractStreamingFragment(data.arguments) !== undefined
+      ? { kind: 'call', turn, callId, argsRaw: data.arguments }
+      : { kind: 'call', turn, callId }
+  }
   if (event.type !== 'assistant/live-chunk' || !isIndex(data.step)) return undefined
   const chunk = callChunk(data.chunk, data.step)
   return chunk === undefined ? undefined : { kind: 'chunk', turn, chunk }
@@ -162,17 +173,31 @@ function foldChunk(calls: readonly StreamedCall[], chunk: CallChunk): readonly S
  */
 function reduceStream(state: StreamState, event: { readonly type: string; readonly data?: unknown }): StreamState {
   const input = streamInput(event)
-  if (input?.kind === 'chunk') return { ...state, calls: foldChunk(state.calls, input.chunk) }
-  if (input?.kind !== 'call') return state
+  if (input === undefined || state.ended) return state
+  if (input.kind === 'end') return { ...state, ended: true, calls: [] }
+  if (input.kind === 'chunk') {
+    const chunk = input.chunk
+    const slot = `${chunk.step}:${chunk.index}`
+    if (state.closed.has(chunk.id) || state.calls.some(call => call.slot === slot && state.closed.has(call.callId))) return state
+    return { ...state, calls: foldChunk(state.calls, chunk) }
+  }
+  if (input.kind !== 'call' || input.callId === '') return state
+  if (input.argsRaw !== undefined && state.closed.has(input.callId)) return state
+  const closed = new Set(state.closed).add(input.callId)
   const calls = state.calls.filter(call => call.callId !== input.callId)
-  return calls.length === state.calls.length ? state : { ...state, calls }
+  if (input.argsRaw !== undefined) {
+    const slot = state.calls.find(call => call.callId === input.callId)?.slot ?? ''
+    calls.push({ slot, callId: input.callId, name: VISUALIZE_TOOL_NAME, argsRaw: input.argsRaw })
+  }
+  return { ...state, calls, closed }
 }
 
 /**
  * Turn-local fold of the argument stream; it publishes Turn data and no view
  * Node. Live chunks are transient: when the Assistant message settles the
- * engine retires them and replays the Context without them, which empties the
- * value on its own; a durable `tool/call` also settles its call.
+ * engine retires them and replays the Context without them. The durable call
+ * supplies the final arguments while the tool validates them. A result
+ * retires the preview.
  *
  * Every accepted event is a start candidate. The engine rejects a start that
  * arrives on a Context already holding matches, and a history window can
@@ -188,7 +213,7 @@ export const streamDefinition: ConversationNodeDefinition<StreamState> = {
   },
   start: (_context, match) => {
     const input = streamInput(match.event)
-    return reduceStream({ turn: input?.turn ?? 0, calls: [] }, match.event)
+    return reduceStream({ turn: input?.turn ?? 0, calls: [], closed: new Set(), ended: false }, match.event)
   },
   update: (context, match) => reduceStream(context.state, match.event),
   publication: match => match.event.type === 'assistant/live-chunk' ? 'animation-frame' : 'immediate',
@@ -275,60 +300,65 @@ function useThrottled(value: string): string {
   return shown
 }
 
-/** The mounted preview, split out so hooks only run while a call streams. */
-function Preview({ argsRaw }: { argsRaw: string }) {
+/** Decode only the throttled prefix, before allocating an iframe. */
+export function Preview({ argsRaw, callId }: { argsRaw: string; callId: string }) {
   const throttled = useThrottled(argsRaw)
   const fragment = extractStreamingFragment(throttled)
-  const preview = fragment === undefined ? '' : trimStreamingScripts(fragment)
-  const hasContent = preview.trim().length > 0
+  if (fragment === undefined || fragment.trim() === '') return null
+  return <PreviewFrame preview={trimStreamingScripts(fragment)} callId={callId} />
+}
+
+function PreviewFrame({ preview, callId }: { preview: string; callId: string }) {
   const frameRef = useRef<HTMLIFrameElement | null>(null)
-  const [loaded, setLoaded] = useState(false)
+  const loaded = useRef<HTMLIFrameElement | null>(null)
   const [contentHeight, setContentHeight] = useState(0)
+  const themeTick = useThemeTick()
+  const token = `streaming-preview:${callId}`
   // Follow the shell's height reports so the frame hugs what is actually
   // painted; the CSS transition turns each growth step into a smooth reveal.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const report = event.data as { type?: unknown; token?: unknown; height?: unknown } | null
-      if (report?.type !== HEIGHT_MESSAGE_TYPE || report.token !== 'streaming-preview') return
+      if (event.source !== frameRef.current?.contentWindow || report?.type !== HEIGHT_MESSAGE_TYPE || report.token !== token) return
       if (typeof report.height !== 'number' || !Number.isFinite(report.height)) return
       setContentHeight(Math.max(0, Math.ceil(report.height)))
     }
     addEventListener('message', onMessage)
     return () => removeEventListener('message', onMessage)
-  }, [])
-  // The shell loads ONCE per streaming call; updates flow over postMessage
+  }, [token])
+  // The shell loads once per call and theme; updates flow over postMessage
   // and sync incrementally, so unchanged components persist and new ones
   // float in instead of the whole frame reloading per flush.
   // The iframe takes the scheme baked into the shell: a mismatch makes the
   // browser paint an opaque canvas behind the transparent preview.
-  const { doc, colorScheme } = useMemo(() => {
-    const theme = resolveTheme()
-    return {
-      doc: buildStreamShellDoc({ ...theme, reportToken: 'streaming-preview', style: liveStyle() }),
-      colorScheme: theme.colorScheme,
-    }
-  }, [])
-  useEffect(() => {
-    if (!loaded || !hasContent) return
-    frameRef.current?.contentWindow?.postMessage({
+  const theme = useMemo(() => resolveTheme(), [themeTick])
+  const themeKey = JSON.stringify(theme)
+  const doc = useMemo(() => buildStreamShellDoc({ ...theme, reportToken: token, style: liveStyle() }), [themeKey, token])
+  function send(frame: HTMLIFrameElement) {
+    frame.contentWindow?.postMessage({
       type: STREAM_MESSAGE_TYPE,
-      token: 'streaming-preview',
+      token,
       fragment: preview,
     }, '*')
-  }, [loaded, hasContent, preview])
+  }
+  useEffect(() => {
+    if (loaded.current && loaded.current === frameRef.current) send(loaded.current)
+  }, [preview, token])
   return (
     <div style={wrapStyle}>
-      <div style={labelStyle}>
-        {hasContent ? 'Visualize · streaming preview' : 'Visualize · composing…'}
-      </div>
+      <div style={labelStyle}>Visualize · streaming preview</div>
       <iframe
+        key={themeKey}
         ref={frameRef}
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
         title="Visualization streaming preview"
         srcDoc={doc}
-        style={{ ...frameStyle, colorScheme, height: hasContent ? Math.min(contentHeight, PREVIEW_MAX_HEIGHT) : 0 }}
-        onLoad={() => setLoaded(true)}
+        style={{ ...frameStyle, colorScheme: theme.colorScheme, height: Math.min(contentHeight, PREVIEW_MAX_HEIGHT) }}
+        onLoad={event => {
+          loaded.current = event.currentTarget
+          send(event.currentTarget)
+        }}
       />
     </div>
   )
@@ -360,7 +390,7 @@ function TurnStream({ useChat }: { useChat: StreamingPreviewProps['useChat'] }) 
   const stream = useSyncExternalStore(source.subscribe, source.getSnapshot)
   if (stream === undefined) return null
   // Keyed by call: a second visualize call in the same turn gets a fresh shell.
-  return <Preview key={stream.callId} argsRaw={stream.argsRaw} />
+  return <Preview key={stream.callId} argsRaw={stream.argsRaw} callId={stream.callId} />
 }
 
 /** The slice of a dsh 0.1.1 session snapshot the legacy path reads. */
@@ -384,5 +414,5 @@ export function StreamingPreview({ session, useChat }: StreamingPreviewProps) {
     if (block.kind === 'tool-call' && block.name === VISUALIZE_TOOL_NAME) argsRaw = block.argsRaw
   }
   if (argsRaw === undefined) return null
-  return <Preview argsRaw={argsRaw} />
+  return <Preview argsRaw={argsRaw} callId="legacy" />
 }

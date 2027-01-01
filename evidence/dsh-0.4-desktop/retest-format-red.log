@@ -1,0 +1,132 @@
+pnpm exec vitest run tests/tool.spec.ts tests/frame-state.spec.tsx tests/frame-helpers.spec.ts
+
+ RUN  v4.1.10 D:/Deepseek WorkSpace/dsh-plugin-visualize
+
+stdout | tests/tool.spec.ts > visualizeTool description > keeps the common path compact, self-contained and scoped to the card
+visualize prompt characters {
+  description: 2025,
+  guidance: 821,
+  parameters: 1367,
+  skillListing: 154
+}
+
+ ❯ tests/tool.spec.ts (13 tests | 2 failed) 78ms
+     × registers at startup before DSH selects a tool registry for the agent 9ms
+     × keeps the common path compact, self-contained and scoped to the card 8ms
+ ❯ tests/frame-helpers.spec.ts (31 tests | 2 failed) 1195ms
+     × stacks simple marked quotients and groups parenthesized powers without guessing ambiguous notation 21ms
+     × shows one relation per approximate output on repeated updates 24ms
+ ❯ tests/frame-state.spec.tsx (18 tests | 1 failed) 274ms
+     × sizes inline plots by actual count with a bounded height and a source check 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > formula rendering > stacks simple marked quotients and groups parenthesized powers without guessing ambiguous notation
+AssertionError: expected  to have a length of 3 but got +0
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:106:55
+    104|       const math = document.querySelectorAll('math')
+    105|       expect(math).toHaveLength(7)
+    106|       expect(document.querySelectorAll('math mfrac')).toHaveLength(3)
+       |                                                       ^
+    107|       expect(math[0]!.querySelectorAll('mfrac msup')).toHaveLength(2)
+    108|       expect(math[1]!.querySelectorAll('mfrac msub')).toHaveLength(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/frame-helpers.spec.ts > interactive explanations across subjects > shows one relation per approximate output on repeated updates
+AssertionError: expected [ 'Δφ = ≈ -3.14', 'U ≈ ≈ 63.2%', …(1) ] to deeply equal [ 'Δφ ≈ -3.14', 'U ≈ 63.2%', 'x = 1' ]
+
+- Expected
++ Received
+
+  [
+-   "Δφ ≈ -3.14",
+-   "U ≈ 63.2%",
++   "Δφ = ≈ -3.14",
++   "U ≈ ≈ 63.2%",
+    "x = 1",
+  ]
+
+ ❯ tests/frame-helpers.spec.ts:396:22
+    394|         await set(r)
+    395|         const text = Array.from(doc.querySelectorAll('#lab > span'), e…
+    396|         expect(text).toEqual([r ? 'Δφ ≈ ' + (-Math.PI*r).toFixed(2) : …
+       |                      ^
+    397|       }
+    398|     })
+ ❯ experiment tests/frame-helpers.spec.ts:352:7
+ ❯ tests/frame-helpers.spec.ts:387:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/frame-state.spec.tsx > card state relay > sizes inline plots by actual count with a bounded height and a source check
+AssertionError: expected '100%' to be '840px' // Object.is equality
+
+Expected: "840px"
+Received: "100%"
+
+ ❯ tests/frame-state.spec.tsx:208:47
+    207|       expect(a.parentElement!.style.maxWidth).toBe('840px')
+    208|       size(a, 'a', 0, 831)
+    209|       expect(a.style.height).toBe('831px')
+       |                   ^
+    210|       for (const [plots, width, height] of [[1, '840px', 1200], [2, '1…
+    211|         size(a, 'a', plots, 9999)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/tool.spec.ts > visualizeTool description > registers at startup before DSH selects a tool registry for the agent
+AssertionError: expected 'Use visualize proactively for relatio…' not to match /\.md\b|DSH_HOME|<workspace>/
+
+- Expected:
+/\.md\b|DSH_HOME|<workspace>/
+
++ Received:
+"Use visualize proactively for relationships, comparisons and processes. Skip when prose suffices or the user requests text only. Use HTML for plots, math or simulations, OpenUI for standard controls and tables. Use the user’s language. Plots auto-size. Omit fixed dimensions and borders or use var(--border). Adapt this HTML pattern in one pass. <section id=\"lab\" data-viz-keep><label>a<input type=\"range\" name=\"a\" min=\"1\" max=\"4\"></label><output data-viz-out=\"a\" data-viz-sig=\"6\"></output><div id=\"p\"></div></section><script>const p=dshViz.plot(\"#p\",[-2,2,\"x\"],[-8,8,\"y\"]);dshViz.bind(\"#lab\",({a})=>{p.update({curves:[{value:x=>a*x,keyPoints:[0]}]})})</script> Axes [min,max,label with units]. Return derived readouts by name from bind. Update linked views together. Check units, normalization and invariants. Separate signed quantities, magnitudes and energy. Compute exactly, round only for display. Add data-viz-approx to approximate outputs. Supply removable limits, breaks:[x0] for poles or jumps, highlight:[lo,hi] beside curves for a band. For stems use {samples:[[n,y],…]} with fixed padded axes. Show outside zeros for finite support. Only inside HTML source use <span data-viz-tex>…</span> or <div data-viz-tex>…</div> for raw LaTeX without delimiters or imports. Compute locally. Edit via update with the shortest unique old_str in the latest source. Preserve other views, data-viz-keep and input names. Only consult the visualize skill for missing syntax or explicit style requests. Without a skill tool, read the same contract from D:\\Deepseek WorkSpace\\dsh-plugin-visualize\\assets\\visualize-skill.md (references relative to D:\\Deepseek WorkSpace\\dsh-plugin-visualize\\assets\\) only if needed. Please do not search for it anywhere else. The host applies the \"whale\" card style automatically. Only for explicit style requests without the skill tool, see D:\\Deepseek WorkSpace\\dsh-plugin-visualize\\assets\\styles\\whale.md and user overrides (<DSH_HOME>\\visualize\\style.md, then <workspace>\\.dsh\\visualize-style.md)."
+
+ ❯ tests/tool.spec.ts:208:35
+    206|     // reused by the model, so it must already be safe to send as-is.
+    207|     expect(tool?.description).toContain('dshViz.plot')
+    208|     expect(tool?.description).not.toMatch(/\.md\b|DSH_HOME|<workspace>…
+       |                                   ^
+    209|     expect(tool?.guidance?.text).toContain('signed slope')
+    210|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/tool.spec.ts > visualizeTool description > keeps the common path compact, self-contained and scoped to the card
+AssertionError: expected 'For a short definition, one-sentence …' to contain '$\frac{a}{b}$'
+
+- Expected
++ Received
+
+- $\frac{a}{b}$
++ For a short definition, one-sentence answer, plain text or code request, answer without a card.
++ For parameter changes, linked views or processes, use visualize in this turn. For familiar topics call visualize directly first. Skip skill and reference reads, even for multiple plots. Use one compact card with one adjustable input. Show intermediate steps or a fixed reference.
++ Put <div data-viz-tex> at the top of the HTML card for math, then controls and readouts. Check a known value and match words to the signed slope. Mark approximations ≈. In chat use Markdown math. Never put data-viz tags in chat.
++ After success briefly explain what to try by chart name. Skip cosmetic updates. For requested edits patch only the target via visualize update. Keep path, title, mode, backend and settings. Clarify ambiguous targets.
+
+ ❯ tests/tool.spec.ts:230:33
+    228|     expect(tool.guidance!.text).toMatch(/skip skill and reference read…
+    229|     expect(tool.guidance!.text).toContain('Never put data-viz tags in …
+    230|     expect(tool.guidance!.text).toContain('$\\frac{a}{b}$')
+       |                                 ^
+    231|     expect(tool.guidance!.text).toContain('^{')
+    232|     expect(tool.guidance!.text).toMatch(/zero gradient.*first.order/i)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 57 passed (62)
+   Start at  15:49:56
+   Duration  18.15s (transform 1.52s, setup 0ms, import 18.31s, tests 1.55s, environment 15.06s)
+
+exit 1

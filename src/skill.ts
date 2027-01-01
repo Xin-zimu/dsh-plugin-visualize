@@ -36,12 +36,7 @@ const RESOURCE_BASE = {
 } as const
 const INVOCATION = { modelInvocable: true, userInvocable: true } as const
 const DESCRIPTION =
-  'Use when a diagram, plot or interactive experiment would clarify the answer. '
-  + 'Authoring contract for the visualize tool, which renders interactive cards '
-  + 'in the conversation, or full pages in their own tab: simulations, algorithm '
-  + 'walkthroughs, charts, comparisons, dashboards, and product-screen mockups. Consult for complex cards '
-  + 'or custom styles. For a simple HTML plot, use the tool description directly. The skill covers theming variables, '
-  + 'size ceiling, and allowed resources the tool validates against.'
+  'For simple plots and explanations call visualize directly. Load this skill for complex HTML interactions, OpenUI syntax, custom styles or resource limits.'
 
 /**
  * How to pick a backend. Placed after the fragment contract and before the

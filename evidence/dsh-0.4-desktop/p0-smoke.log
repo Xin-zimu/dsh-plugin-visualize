@@ -1,0 +1,7 @@
+node evidence/lib/probe.mjs --what=smoke --installed=<desktop-plugin>/lib
+BLOCKED: G0 environment: BSK_SESSION is not set; nothing to measure | no active agent-window session — run `bsk session start`
+{
+ "verdict": "BLOCKED",
+ "reason": "G0 environment: BSK_SESSION is not set; nothing to measure | no active agent-window session — run `bsk session start`"
+}
+exit 2

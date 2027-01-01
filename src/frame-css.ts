@@ -79,6 +79,22 @@ p { margin: 0 0 0.75em; }
 a { color: var(--primary); }
 code, kbd, samp, pre { font-family: var(--font-mono); }
 svg text { fill: var(--foreground); font-size: var(--font-size-small); }
+[data-viz-legend] {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px;
+  padding: 4px 4px 6px; font-size: max(13px, var(--font-size-small)); line-height: 1.6;
+}
+[data-viz-legend] > span {
+  display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere;
+}
+[data-viz-legend] > span::before {
+  content: ""; flex: 0 0 16px; height: 2px; background: var(--legend-color);
+}
+math[data-viz-label-math] {
+  font-family: "Cambria Math", math; font-size: max(15px, 1.12em); math-style: normal;
+}
+math[data-viz-label-math] msup mfrac { math-style: normal; font-size: 13px; }
+math[data-viz-label-math] mo { font-family: "Cambria Math", math; }
+math[data-viz-label-math]:has(mfrac) { margin: .18em .1em; }
 .text-small { font-size: var(--font-size-small); color: var(--muted-foreground); }
 
 .card {

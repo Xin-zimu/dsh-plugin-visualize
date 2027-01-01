@@ -1,0 +1,58 @@
+pnpm exec vitest run tests/tool.spec.ts tests/frame-helpers.spec.ts tests/capability-consistency.spec.ts --reporter=dot
+
+ RUN  v4.1.10 <repo>
+
+············stdout | tests/tool.spec.ts > visualizeTool description > keeps the common path compact, self-contained and scoped to the card
+visualize prompt characters {
+  description: 1929,
+  guidance: 714,
+  parameters: 1367,
+  skillListing: 154
+}
+
+···································
+
+ Test Files  3 passed (3)
+      Tests  47 passed (47)
+   Start at  21:59:25
+   Duration  2.31s (transform 593ms, setup 0ms, import 938ms, tests 1.33s, environment 647ms)
+
+stderr | tests/frame-helpers.spec.ts > streaming frame > typesets formulas, waits for a complete style and ignores a different call token
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'querySelectorAll')]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at notifyMutationObservers (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:169:9)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:133:5
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) TypeError: Cannot read properties of undefined (reading 'querySelectorAll')
+    at restore (about:blank:214:10)
+    at MutationObserver.observe.childList (about:blank:234:21)
+    at MutationObserver.invokeTheCallbackFunction (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\generated\MutationCallback.js:19:26)
+    at notifyMutationObservers (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:160:22)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:133:5
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | tests/frame-helpers.spec.ts > streaming frame > keeps the preview inert and runs the final script only in the settled document
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'querySelectorAll')]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at notifyMutationObservers (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:169:9)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:133:5
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) TypeError: Cannot read properties of undefined (reading 'querySelectorAll')
+    at restore (about:blank:214:10)
+    at MutationObserver.observe.childList (about:blank:234:21)
+    at MutationObserver.invokeTheCallbackFunction (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\generated\MutationCallback.js:19:26)
+    at notifyMutationObservers (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:160:22)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:133:5
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Error: Uncaught [TypeError: Cannot read properties of undefined (reading 'querySelectorAll')]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at notifyMutationObservers (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:169:9)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:133:5
+    at processTicksAndRejections (node:internal/process/task_queues:104:5) TypeError: Cannot read properties of undefined (reading 'querySelectorAll')
+    at restore (about:blank:214:10)
+    at MutationObserver.observe.childList (about:blank:234:21)
+    at MutationObserver.invokeTheCallbackFunction (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\generated\MutationCallback.js:19:26)
+    at notifyMutationObservers (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:160:22)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\mutation-observers.js:133:5
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+
+exit 0

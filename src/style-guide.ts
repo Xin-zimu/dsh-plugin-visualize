@@ -143,7 +143,6 @@ export async function activeStyleSection(style: StyleId, locations: StyleFileLoc
  * @returns a description suffix, starting with a space.
  */
 export function styleToolNote(style: StyleId): string {
-  return ` Cards use the user's "${style}" card style: its guide is appended to the visualize skill, `
-    + `or read it from ${styleGuidePath(style)} together with any user style file `
-    + `(${join('<DSH_HOME>', 'visualize', GLOBAL_STYLE_FILE)}, then ${join('<workspace>', WORKSPACE_STYLE_FILE)}).`
+  return ` The host applies the "${style}" card style automatically. Only for explicit style requests without the skill tool, see ${styleGuidePath(style)} `
+    + `and user overrides (${join('<DSH_HOME>', 'visualize', GLOBAL_STYLE_FILE)}, then ${join('<workspace>', WORKSPACE_STYLE_FILE)}).`
 }

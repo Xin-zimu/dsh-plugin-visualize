@@ -17,7 +17,7 @@
 
 import { FRAME_CSS, PAGE_CSS } from './frame-css.ts'
 import { DEFAULT_STYLE, STYLES, type StyleId } from './style.ts'
-import { vizHelperScript, type CardState } from './viz-helper.ts'
+import { scriptJson, vizHelperScript, type CardState } from './viz-helper.ts'
 import katexSource from 'katex/dist/katex.min.js?raw'
 
 /** CDN origins a fragment may load static resources from. */
@@ -83,6 +83,8 @@ export interface FrameDocOptions {
    * The CSP and the height reporter are the same for both.
    */
   variant?: FrameVariant
+  /** Only settled inline chat cards opt in to automatic plot layout. */
+  inlinePlots?: boolean
   /**
    * Card style (style.ts) whose tokens, webfont and scoped CSS the frame
    * takes; its token values win over the bridged host palette. Defaults to
@@ -114,6 +116,21 @@ export interface FrameDocOptions {
 /** Surface a frame document is laid out for. */
 export type FrameVariant = 'card' | 'page'
 
+// Limit overrides to kept plot roots and dedicated helper containers.
+// Leave the rest of the document (including custom SVG illustrations) alone.
+const INLINE_PLOT_CSS = `
+body > :is(div,section)[data-viz-keep]:has(svg[data-viz-plot]) { max-width: 100% !important; }
+div:has(> svg[data-viz-plot]:only-child, > svg[data-viz-plot]:first-child + [data-viz-legend]:last-child) {
+  height: auto !important; min-width: 0;
+}
+div[data-viz-tex] { max-width: 100%; overflow-x: auto; padding-block: 6px; }
+div[data-viz-tex] :is(.katex-display, .katex) { display: block; }
+@media (max-width: 480px) {
+  body > :is(div,section)[data-viz-keep]:has(svg[data-viz-plot]) { overflow-wrap: anywhere; }
+  div:has(> svg[data-viz-plot]:only-child, > svg[data-viz-plot]:first-child + [data-viz-legend]:last-child) { max-width: 100%; }
+}
+`
+
 /**
  * Assemble the complete srcdoc document for one visualization frame.
  * @param options - fragment, title, bridged palette, report token, surface variant, and card style.
@@ -134,7 +151,7 @@ export function buildFrameDoc(options: FrameDocOptions): string {
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}">
 <title>${escapeHtml(options.title)}</title>
-${style.fontHref === undefined ? '' : `<link rel="stylesheet" href="${escapeHtml(style.fontHref)}">\n`}<style>${FRAME_CSS}${options.variant === 'page' ? PAGE_CSS : ''}
+${style.fontHref === undefined ? '' : `<link rel="stylesheet" href="${escapeHtml(style.fontHref)}">\n`}<style>${FRAME_CSS}${options.variant === 'page' ? PAGE_CSS : options.inlinePlots ? INLINE_PLOT_CSS : ''}
 :root { ${rootVars} color-scheme: ${options.colorScheme}; }
 ${options.variant === 'page' ? '' : 'body { padding: 4px 2px; }'}${style.extraCss === undefined ? '' : `\n${style.extraCss}`}</style>
 <script>${vizHelperScript(style.id, style.chart, options.promptable === true ? options.reportToken : undefined, {
@@ -155,21 +172,50 @@ ${options.fragment.includes('data-viz-tex') ? mathScripts() : ''}
 function mathScripts(): string {
   return `<script>${katexSource}</script>
 <script>
-(function () {
-  document.querySelectorAll('span[data-viz-tex], div[data-viz-tex]').forEach(function (node) {
-    var tex = node.textContent.trim();
-    if (!tex || tex.length > 4096) return;
+(${renderMath()})(document);
+</script>`
+}
+
+/** Shared by settled markup and the detached preview tree. */
+function renderMath(): string {
+  return String.raw`function (root) {
+  // Only repair a whole, unambiguous quotient (optionally after an
+  // equality). Leave mixed operations, units in \text{}, explicit TeX
+  // commands and multiple slashes to the author.
+  function typeset(tex) {
+    if (!tex.includes('\\')) tex = tex.replace(/\^\(([-+*/.0-9a-zA-Z ]+)\)/g, '^{($1)}');
+    var side = tex.split('=');
+    if (side.length > 2) return tex;
+    var parts = side.pop().split('/');
+    if (parts.length !== 2) return tex;
+    var a = parts[0].trim(), b = parts[1].trim();
+    var atom = /^(?:[a-zA-Z](?:[_^](?:[a-zA-Z0-9]|\{[a-zA-Z0-9]+\})){0,2}|\d+(?:\.\d+)?|\([-+*._^0-9a-zA-Z ]+\)|\\partial\s+[a-zA-Z]|d[a-zA-Z])$/;
+    if (!atom.test(a) || !atom.test(b)) return tex;
+    return (side.length ? side[0] + '=' : '') + '\\frac{' + a + '}{' + b + '}';
+  }
+  root.querySelectorAll('span[data-viz-tex], div[data-viz-tex]').forEach(function (node) {
+    var original = node.textContent.trim();
+    if (!original || original.length > 4096) return;
+    var tex = original;
+    var pairs = [['$$', '$$'], ['$', '$'], ['\\(', '\\)'], ['\\[', '\\]']];
+    for (var i = 0; i < pairs.length; i++) {
+      var pair = pairs[i];
+      if (tex.startsWith(pair[0]) && tex.endsWith(pair[1])) {
+        tex = tex.slice(pair[0].length, -pair[1].length).trim();
+        break;
+      }
+    }
+    if (!tex) return;
     try {
-      katex.render(tex, node, {
+      katex.render(typeset(tex), node, {
         output: 'mathml', displayMode: node.tagName === 'DIV',
         trust: false, maxExpand: 100, maxSize: 10
       });
     } catch (_) {
-      node.textContent = tex;
+      node.textContent = original;
     }
   });
-})();
-</script>`
+}`
 }
 
 /**
@@ -180,7 +226,7 @@ function mathScripts(): string {
  * @returns the inline script body.
  */
 function heightReporter(reportToken: string): string {
-  const token = JSON.stringify(reportToken)
+  const token = scriptJson(reportToken)
   return `
 (function () {
   // The root scroll height is at least the viewport height. Feeding it back
@@ -191,6 +237,7 @@ function heightReporter(reportToken: string): string {
       type: ${JSON.stringify(HEIGHT_MESSAGE_TYPE)},
       token: ${token},
       height: body.scrollHeight,
+      plots: body.querySelectorAll('svg[data-viz-plot]').length,
     }, '*');
   };
   new ResizeObserver(post).observe(body);
@@ -205,9 +252,8 @@ function heightReporter(reportToken: string): string {
  * receives fragment prefixes over `postMessage` and syncs them into its DOM
  * incrementally — unchanged elements persist (no reload churn) and newly
  * arrived elements float in via an enter animation, the Claude-style
- * component-by-component reveal. Scripts inside synced markup stay inert by
- * the `innerHTML` parsing rule, which is exactly right for a half-generated
- * fragment; the settled card runs the finished scripts.
+ * component-by-component reveal. The detached tree excludes executable
+ * elements and event attributes before any of its nodes become live.
  * @param options - bridged palette, scheme, and correlation token (fragment is ignored).
  * @returns the HTML document string for the preview iframe's `srcDoc`.
  */
@@ -215,11 +261,12 @@ export function buildStreamShellDoc(options: Omit<FrameDocOptions, 'fragment' | 
   const shell = buildFrameDoc({
     ...options,
     title: 'Streaming preview',
-    fragment: `<div id="dsh-viz-stream-root"></div>
+    fragment: `<div id="dsh-viz-stream-root" inert></div>
 <style>
 .dsh-viz-enter { animation: dsh-viz-enter 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 @keyframes dsh-viz-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 </style>
+<script>${katexSource}</script>
 <script>${streamSync(options.reportToken)}</script>`,
   })
   return shell
@@ -238,7 +285,7 @@ function streamSync(reportToken: string): string {
   return `
 (function () {
   var root = document.getElementById('dsh-viz-stream-root');
-  var token = ${JSON.stringify(reportToken)};
+  var token = ${scriptJson(reportToken)};
   function syncAttrs(cur, next) {
     var i, attrs = cur.attributes;
     for (i = attrs.length - 1; i >= 0; i--) {
@@ -249,24 +296,38 @@ function streamSync(reportToken: string): string {
       if (cur.getAttribute(attrs[i].name) !== attrs[i].value) cur.setAttribute(attrs[i].name, attrs[i].value);
     }
   }
-  function executable(node) {
-    // Scripts parsed via innerHTML are permanently inert; an executable clone
-    // runs on insertion. Streamed markup only ever appends, so each complete
-    // script block arrives at its index exactly once and runs exactly once.
-    var script = document.createElement('script');
-    for (var i = 0; i < node.attributes.length; i++) {
-      script.setAttribute(node.attributes[i].name, node.attributes[i].value);
-    }
-    script.textContent = node.textContent;
-    return script;
+  var math = ${renderMath()};
+  function previewTree(fragment) {
+    // Template contents have no browsing context, including while parsing.
+    var template = document.createElement('template');
+    // An unfinished style can change the whole layout with each character.
+    var lower = fragment.toLowerCase();
+    var style = lower.lastIndexOf('<style');
+    if (style > lower.lastIndexOf('</style>')) fragment = fragment.slice(0, style);
+    template.innerHTML = fragment;
+    var content = template.content;
+    content.querySelectorAll('script, iframe, object, embed, link, meta, base, template, animate, set, animateMotion, animateTransform').forEach(function (node) {
+      node.remove();
+    });
+    content.querySelectorAll('*').forEach(function (node) {
+      for (var i = node.attributes.length - 1; i >= 0; i--) {
+        var name = node.attributes[i].name.toLowerCase();
+        if (name.startsWith('on') || name === 'autofocus' || name === 'srcdoc' ||
+            name === 'href' || name === 'xlink:href' || name === 'action' || name === 'formaction') {
+          node.removeAttributeNode(node.attributes[i]);
+        }
+      }
+    });
+    math(content);
+    return content;
   }
   function sync(cur, next) {
     var want = next.childNodes, have = cur.childNodes, i;
     for (i = 0; i < want.length; i++) {
       var target = want[i], live = have[i];
       if (live === undefined) {
-        var added = target.nodeName === 'SCRIPT' ? executable(target) : target.cloneNode(true);
-        if (added.nodeType === 1 && added.nodeName !== 'SCRIPT') added.classList.add('dsh-viz-enter');
+        var added = target.cloneNode(true);
+        if (added.nodeType === 1 && added.nodeName !== 'STYLE') added.classList.add('dsh-viz-enter');
         cur.appendChild(added);
         continue;
       }
@@ -289,9 +350,7 @@ function streamSync(reportToken: string): string {
     var data = event.data;
     if (!data || data.type !== ${JSON.stringify(STREAM_MESSAGE_TYPE)} || data.token !== token) return;
     if (typeof data.fragment !== 'string') return;
-    var next = document.createElement('div');
-    next.innerHTML = data.fragment;
-    sync(root, next);
+    sync(root, previewTree(data.fragment));
   });
 })();
 `

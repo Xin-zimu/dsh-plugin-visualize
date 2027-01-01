@@ -1,0 +1,3 @@
+Copy-Item, File.Move, Get-FileHash desktop profile only. Removed one compactionRetries line.
+backup=~\.dsh\backup-desktop-compaction-20270101-152827\cordis.patch.yml SHA256=29168BD27733D4F16A9D6962E08EFDE725B7824FE4A4D468341BCC04C25EA61D
+current SHA256=32114A52BDC727E1CEAE547C7674CCCADB45BDA6FACCC5C93DFE7D548183A1F8 bytes removed=25

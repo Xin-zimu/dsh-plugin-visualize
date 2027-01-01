@@ -1,0 +1,21 @@
+Isolated Electron Node run, desktop app.asar dependencies, installed plugin, stub skills/systemPrompt/fs, no agent registry selected.
+index.js SHA256 f02d996b09816316e5a018494ece654e804c57f0303844c68aba168dfed99399
+dsh-tools 0.4.0-rc.2
+apply failure ToolRegistryUnavailableError The selected tool registry is unavailable. Load a native or PTC tool registry in this composition before running the agent.
+{
+  skill: false,
+  registered: null,
+  guidance: false,
+  fileHint: undefined
+}
+ file:///~/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:17
+	throw new JsonSchemaError([message]);
+	      ^
+
+JsonSchemaError: unsupported JSON schema: schema.additionalProperties must be explicitly true or false
+    at authorError (file:///~/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:17:8)
+    at runSchemaCompiler (file:///~/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:171:107)
+    at compileValueSchema (file:///~/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:245:2)
+    at valueSchemaSpecToJsonSchema (file:///~/AppData/Local/Programs/DeepSeek%20Harness/resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-tools/lib/index.js:265:17)
+    at defin
+exit 1

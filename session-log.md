@@ -7,6 +7,367 @@ to the history. If you are an agent starting work, read this first.
 
 ## 1. Current version
 
+### 2027-01-01 推送前交接，暂停开发
+
+用户要求推送后暂停。git log、git status、Get-ChildItem、Get-NetTCPConnection
+复查，36 个修改和 107 个未跟踪文件均属于前几轮项目工作，3093 无监听。
+git ls-remote 与 git rev-parse 显示推送前 main 和 origin/main 均为 498cc5b。
+git diff --cached --check 退出 0。未纳入本机截图、临时文件、构建目录或用户配置。
+沿用本次[全量检查](evidence/dsh-0.4-desktop/retest-legend-check.log)，之后未改产品代码。
+不变更版本号和发布标签。恢复工作时先观察重启后的桌面卡片与实际等待时间。
+
+### 2027-01-01 图例、图下注释与动态读数排版
+
+用户指出 DSH 正文排版正常，问题在插件图例与说明。git log、git status、
+Get-ChildItem、Get-NetTCPConnection 复查 main 498cc5b，已有 35 个修改、94 个
+未跟踪文件，近期写入来自上一轮工作，3093 无监听。保留原有改动、会话及
+DSH 正文，未发布、推送或重启桌面。
+
+曲线标签作为纯文本进入 HTML 图例，按系列换行。新增局部 MathML 排版，
+覆盖梯度、指数、下标与简单分式，处理滑块更新的文本。显式 TeX 继续交给
+KaTeX。限制识别区域，排除代码、编辑区、链接和手写 SVG，支持手动关闭。
+
+- pnpm exec vitest run tests/frame-helpers.spec.ts
+  [先失败 2 项](evidence/dsh-0.4-desktop/retest-legend-red.log)，
+  [33 项通过](evidence/dsh-0.4-desktop/retest-legend-frame.log)。补充全微分和
+  纯文本对照后[先失败 1 项](evidence/dsh-0.4-desktop/retest-legend-extra-red.log)，
+  [34 项通过](evidence/dsh-0.4-desktop/retest-legend-extra.log)。
+  [pnpm run check](evidence/dsh-0.4-desktop/retest-legend-check.log) 退出 0，
+  类型检查、构建通过，48 文件，984 通过、4 跳过。
+- node tmp/legend.mjs 独立 Edge 读取 e0270563、f149cd1d、3834bec9 的原 HTML，
+  使用 buildFrameDoc、沙箱 iframe 和相同的父容器尺寸规则。检查 840、720 暗色、
+  320、2200 四种列宽，改变滑块并复位，量取分式位置和溢出。
+  [初次](evidence/dsh-0.4-desktop/latest-legend-first.log)时移公式垂直多 1px，
+  改为块布局并放大图例分式后[复跑](evidence/dsh-0.4-desktop/latest-legend-size.log)
+  和[最终结果](evidence/dsh-0.4-desktop/latest-legend-final.log)均为 12 组通过。
+  同目录 legend-rc.png、legend-gradients.png、legend-phase.png 和两张窄屏或暗色
+  截图来自独立回放。没有将原卡 HTML 或用户请求头复制进仓库。
+- Copy-Item、File.Move、Get-FileHash [备份并核对 9 份文件](evidence/dsh-0.4-desktop/retest-legend-install.log)，
+  新增文件 src/label-math.ts。Electron Node 模式加载桌面 dsh-tools 0.4.0-rc.2
+  和[安装副本](evidence/dsh-0.4-desktop/retest-legend-installed.log)三种顺序均可注册。
+  node evidence/lib/probe.mjs --what=smoke 指向 desktop，
+  [G0 退出 2](evidence/dsh-0.4-desktop/retest-legend-smoke.log)，协议不一致且无活动会话。
+  git diff --check 见[记录](evidence/dsh-0.4-desktop/retest-legend-diff.log)。
+
+**待确认** 新进程内的实际桌面显示。自动识别只覆盖常见形式，复杂公式仍需显式 TeX。
+
+### 2027-01-01 公式排版与三项 P0
+
+git log、git status、Get-ChildItem、Get-NetTCPConnection 复查 main 498cc5b，
+已有 35 个修改和 82 个未跟踪文件，含上一轮会话记录和 Edge 测量。近期
+写入均与先前工作相符，3093 无监听。保留用户会话，未发布、推送或重启应用。
+
+支持分区指引的宿主在启动时就省略磁盘路径。保留无指引且未注册 skill 的
+精简宿主文件入口。正文使用 Markdown 数学提示，卡片仅处理显式公式。加入
+简单分式、指数分组和重复关系符兼容。普通 HTML 流程图也受内嵌尺寸约束。
+新指引区分一阶变化为零与函数独立。没有改写已保存的讲解和脚本。
+
+- pnpm exec vitest run tests/tool.spec.ts tests/frame-state.spec.tsx tests/frame-helpers.spec.ts
+  [旧实现失败 5 项](evidence/dsh-0.4-desktop/retest-format-red.log)，
+  [定向通过 62 项](evidence/dsh-0.4-desktop/retest-format-target.log)。
+  更新技能示例、指数括号和断言后，[pnpm run check](evidence/dsh-0.4-desktop/retest-format-check.log)
+  退出 0。类型检查和构建通过，48 文件，981 通过、4 跳过。
+- node tmp/p0-format.mjs 使用独立 Edge 沙箱和当前 buildFrameDoc 复放三张原卡，
+  按 VisualizeCard 的宽高规则模拟外层。[首次](evidence/dsh-0.4-desktop/latest-format-edge.log)及
+  [最终](evidence/dsh-0.4-desktop/latest-format-final.log)均退出 0。九个原卡尺寸组合无内部溢出，
+  宽屏 243 个滑块位置数值相符。新增公式样例在三个宽度下测量分子分母及
+  底数指数的边界位置。原时移卡单个约等号，历史 RC 百分比和反传零点文字仍按原脚本。
+- node --input-type=module 读取[原请求头](evidence/dsh-0.4-desktop/retest-format-paths.log)。
+  Electron Node 模式首次测试脚本因字符串替换破坏美元符号[语法错误](evidence/dsh-0.4-desktop/retest-format-build.log)。
+  修正脚本后，桌面 dsh-tools 0.4.0-rc.2、真实 ToolsService 和提示服务替身分别加载
+  [构建](evidence/dsh-0.4-desktop/retest-format-build-final.log)和[安装副本](evidence/dsh-0.4-desktop/retest-format-installed.log)。
+  skill 先注册、后注册和未注册时都有指引且无文件提示。工具描述从 2115 降为 1479 字符。
+- Copy-Item、File.Move、Get-FileHash [备份、替换 7 份，校验 8 份](evidence/dsh-0.4-desktop/retest-format-install.log)。
+  node evidence/lib/probe.mjs --what=smoke 指向 desktop，
+  [G0 退出 2](evidence/dsh-0.4-desktop/retest-format-smoke.log)，协议不一致且缺活动会话。
+  git diff --check 结果见[记录](evidence/dsh-0.4-desktop/retest-format-diff.log)。
+
+**待确认** 应用重启后真实问答的工具选择、等待时间、聊天正文数学标记及讲解语义。
+本轮没有提交模型请求。独立浏览器测量仅验证卡片，不验证宿主正文。
+
+### 2027-01-01 15:31 三题再次复测
+
+git log、git status、Get-ChildItem、Get-NetTCPConnection 复查 main 498cc5b，
+112 项既有改动含上轮恢复日志，近期写入均可核对，3093 无监听。仅核查
+用户提交的测试和记录证据，未改产品代码、安装或桌面配置。
+
+- node --input-type=module 解压会话。[本次与首次出卡](evidence/dsh-0.4-desktop/retest-latest.log)
+  对照[中间纯文本轮次](evidence/dsh-0.4-desktop/retest-sessions.log)。
+  本次 deepseek-flash 三个新会话都有指引，各一次 create，保存的 HTML 与调用一致。
+  旧有卡片基线是 qoder-cn/dfmodel。不能由耗时差判定插件本身的性能变化。
+  三个请求都含 skill 和磁盘提示，时移仍读一次、搜索三次。反传出现 VZ101
+  后没有外观更新。Get-FileHash 桌面与本地两份构建一致，摘要同上轮安装校验。
+- node tmp/p0-latest.mjs 用本地 buildFrameDoc 与独立 Edge sandbox iframe
+  复放保存的 HTML。按 VisualizeCard 的绘图数量和高度上限模拟外层尺寸。
+  [初次](evidence/dsh-0.4-desktop/latest-edge.log)和[延长等待](evidence/dsh-0.4-desktop/latest-edge-final.log)
+  均只收到 8 份报告，缺 RC 宽屏，退出 1。扩大浏览器视口后
+  [收到全部 9 份](evidence/dsh-0.4-desktop/latest-edge-visible.log)，退出 0。
+  2200、720、320 三宽度仅反传 320 出现 31px 内部纵向滚动。宽屏逐位置
+  核对时移 81、RC 101、反传 61 个滑块位置，按显示精度均相符。
+  时移显示等号紧接约等号，RC 百分比和反传舍入值仍用等号。反传 x=0.25
+  时权重梯度为零，权重从 0.8 变为 0.81 后损失增加约 3.91×10⁻⁷，
+  原卡所称权重无影响不成立。git diff --check 退出 0。
+
+**待确认** DSH 实际首帧、滚动及同模型多次对照。工具日志无法直接测量首帧。
+
+### 2027-01-01 15:30 桌面应用恢复
+
+Get-Content 检查用户提供的 07-24-26Z host 报告。rc.2 的 compaction-basic
+拒绝 compactionRetries，command-compact 因此等待。旧版 dsh-subagent-codex
+被跳过，未修改它的兼容性策略。报告未指向 visualize，也未说明进程退出
+的唯一原因。git log、git status、Get-ChildItem、Get-NetTCPConnection 复查
+main 498cc5b，105 项已有改动包含上轮记录，近期写入为本会话产物，3093 无监听。
+
+- Electron Node 模式读取桌面内置 YAML、Cordis 和 BasicCompactionEngine，
+  用最小 sessionProjections 替身[复现旧配置异常并验证单项删除](evidence/dsh-0.4-desktop/retest-crash-config-preflight.log)。
+  Copy-Item、File.Move、Get-FileHash [备份并更新](evidence/dsh-0.4-desktop/retest-crash-backup.log)
+  desktop 的 cordis.patch.yml，只移除 compactionRetries。实际配置
+  [重新加载成功](evidence/dsh-0.4-desktop/retest-crash-config-after.log)。
+- Start-Process [启动桌面](evidence/dsh-0.4-desktop/retest-crash-startup.log)并通过第二次启动
+  [唤起原窗口](evidence/dsh-0.4-desktop/retest-crash-health.log)，本机根路径匿名 GET
+  返回 401。Get-Process、Get-CimInstance、Get-ChildItem [86 秒复查](evidence/dsh-0.4-desktop/retest-crash-final.log)
+  主窗口有响应，host 运行中，无新增崩溃日志。git diff --check 退出 0。
+  没有改项目代码或提交新问题。待确认真实会话的出卡情况。
+
+### 2027-01-01 重启复测与启动修复
+
+git log、git status、Get-ChildItem、Get-NetTCPConnection 检查 main 498cc5b，
+原有 35 个修改、59 个未跟踪文件来自前几轮开发与试用。无近期并发写入，
+3093 无监听。保留既有工作。未提交、推送或发布。
+
+- node --input-type=module 解压并对比[六个会话](evidence/dsh-0.4-desktop/retest-sessions.log)。
+  重启前 3/3 出卡，重启后 0/3。五次用户取消，最终模型也有变化。
+  [逐题记录](evidence/dsh-0.4-desktop/README.md)包含计时口径和数学问题。
+- pnpm exec vitest run tests/tool.spec.ts [先失败 2 项](evidence/dsh-0.4-desktop/retest-red.log)。
+  上次新增的 skill 检测过早调用 tools.get。改用 getRegistration 后
+  [13 项通过](evidence/dsh-0.4-desktop/retest-tool.log)。
+  [pnpm run check](evidence/dsh-0.4-desktop/retest-check.log) 退出 0，类型检查和构建通过，
+  48 文件，979 通过，4 跳过。
+- 全局 dsh --version 为 0.2.1-rc.5。使用桌面 Electron 的 Node 模式和内置
+  dsh-tools 0.4.0-rc.2 隔离复现。首次模拟 skill 缺少 additionalProperties，
+  修正测试输入后，旧安装在有无 skill 时均抛 ToolRegistryUnavailableError，
+  新构建和新安装均成功注册。PowerShell Copy-Item、File.Move 备份并替换
+  desktop 的两份文件，Get-FileHash [四份一致](evidence/dsh-0.4-desktop/retest-install.log)。
+  node evidence/lib/probe.mjs --what=smoke 指向 desktop 退出 2，
+  [G0](evidence/dsh-0.4-desktop/retest-smoke.log) 协议不一致且缺少活动会话。
+  未重启用户应用。git diff --check 结果见[日志](evidence/dsh-0.4-desktop/retest-diff.log)。
+
+**待确认** 新进程的请求头是否恢复 visualize，以及相同模型下的三题实测。
+现有日志未记录桌面进程抛错栈，无法断定缺失工具的唯一原因。
+
+### 2026-12-31 三项 P0
+
+用户指定减少无关读取和二次修改、统一教学图宽高和滚动、改善数学表达。
+git log、git status、Get-ChildItem、Get-NetTCPConnection 检查，main 498cc5b，
+原有 32 个修改和 43 个未跟踪文件来自此前试用。近期写入均为本会话的
+四题记录。3093 无监听。保留原改动和历史会话，未发布或推送。
+
+按工具注册情况保留无 skill 宿主的文件入口，HTML 检查结果只返回一次。
+内嵌绘图根据实际 SVG 数量限宽，多图允许长到 1440px。仅接受自身 iframe
+且令牌匹配的尺寸消息。增加显式近似输出和公式分隔符兼容。数学方向、
+精确计算和按图名引用写入模型指引。预览开发仍暂停。
+
+- pnpm exec vitest run 相关测试，[初次 5 失败](evidence/dsh-0.4-desktop/p0-red.log)，
+  其中工具测试替身缺 get，补齐后[复现重复 VZ101](evidence/dsh-0.4-desktop/p0-warnings-red.log)。
+  工具 12 通过，三份 58 通过。公式单项先失败，再通过全部 29 项帧测试。
+  最终[九份定向测试](evidence/dsh-0.4-desktop/p0-targeted.log)139 通过。
+  pnpm run typecheck 退出 0，[pnpm run check](evidence/dsh-0.4-desktop/p0-check.log)
+  类型检查与构建通过，48 文件，978 通过、4 跳过。更新文档后复跑
+  capability-consistency 12 通过。各命令见同目录 p0-*.log，路径已简化。
+- node --input-type=module 在 jsdom 重放原卡 126 个位置。独立 Edge 首次
+  --dump-dom 收到 0 份报告，改用有界等待后两次均通过 9 个尺寸组合。
+  见[测量说明](evidence/dsh-0.4-desktop/README.md#三项-p0-复核2026-12-31)。
+- PowerShell Copy-Item 备份、File.Move 更新 desktop，Get-FileHash
+  [11 份一致](evidence/dsh-0.4-desktop/p0-install.log)。node evidence/lib/probe.mjs
+  --what=smoke 指向 desktop，G0 缺 BSK_SESSION 和活动 agent-window，退出 2。
+  git diff --check 退出 0，仅换行提示。
+
+**待确认** 用户重启后的桌面实测。独立 Edge 没有运行 DSH，不能据此判定
+模型不再额外读文件、公式语义一律正确或真实首图提速。
+
+### 2026-12-31 四道自然提问桌面复核
+
+用户提交四张截图。git log、git status、Get-ChildItem、Get-NetTCPConnection
+复查，近期写入均为本会话上一轮质量改动，3093 无监听。Get-FileHash
+比对 desktop 和构建客户端、服务端一致。node --input-type=module
+解压四个会话并用 buildFrameDoc、runFrame 重放三张原卡，
+[时序、用量与滑块核对](evidence/dsh-0.4-desktop/quality-four-trials.log)退出 0。
+四个会话均加载新指引，正文无 data-viz-tex。三张 HTML 卡片，
+一句话 DTFT 无工具调用。三卡共 126 个滑块位置，末值重放 SVG 一致。
+
+时移整轮 67.572 秒，读取三个参考文件。RC 51.180 秒，99% 时间用
+4.6τ 近似，最大偏差 1.5511 ms。反传 39.009 秒，二次调用只改边框。
+DTFT 2.028 秒。时移的负相位差随正频率递减，卡片“线性增加”
+表述不严谨。RC 和反传正文说卡片在上面，截图里位于下方。时移截图
+显示卡内滚动。四轮在时间上重叠，无配对基线，首图和可操作耗时未知。
+本轮仅记录实测，未修改产品或已保存的会话。git diff --check 退出 0。
+
+### 2026-12-31 等待、数学读数、跨题型和版本说明
+
+用户指定评估第三节前四项，本次授权覆盖试用阶段对主动修改绘图的限制。
+流式预览仍暂停。git log、git status、Get-ChildItem 和 Get-NetTCPConnection
+复核，main 498cc5b，原有 23 个已修改、31 个未跟踪文件对应上轮试用。
+最初 15 分钟内有交接写入，保持只读至复查无近期写入，3093 无监听。
+保留原改动。未提交、推送、改标签或发布。
+
+精简工具说明和技能摘要，保留简单任务直接调用、简答免卡和精确补丁规则。
+聊天正文禁用卡片专用公式标签。增加绘图坐标简写，修正大偏移小区间重复
+刻度。data-viz-sig 选择读数有效数字，显式缺失的结果显示破折号。
+用 jsdom 执行说明里的示例，测试幅度与时移、RC 时间常数、反传梯度
+和数值微分。统一 README、架构、迁移矩阵、语言和目录，包版本保持
+0.1.1。仓库地址改为与 origin 一致。文档标出 Row 和 Button 参数位置的
+既有差异，未改渲染行为。
+
+- pnpm exec vitest run tests/tool.spec.ts tests/frame-helpers.spec.ts
+  tests/capability-consistency.spec.ts --reporter=dot
+  [首次 8 失败、39 通过](evidence/dsh-0.4-desktop/quality-red.log)。
+  [修改后 47 通过](evidence/dsh-0.4-desktop/quality-targeted-first.log)，
+  有 3 次 jsdom 关闭后回调异常，改为等待 settle。
+  [pnpm run typecheck](evidence/dsh-0.4-desktop/quality-types-first.log) 退出 0。
+  增加工具示例实跑，[一次文件 URL 失败](evidence/dsh-0.4-desktop/quality-targeted-second.log)。
+  改由 Node 加载宿主模块，runFrame 继续创建各自的 jsdom 窗口。
+  [单项 26 通过](evidence/dsh-0.4-desktop/quality-frame.log)，
+  [三份测试 48 通过](evidence/dsh-0.4-desktop/quality-targeted.log)。
+- [pnpm run check](evidence/dsh-0.4-desktop/quality-check.log) 退出 0，
+  类型检查、构建通过，48 个文件，972 通过、4 跳过。
+  Node 标准输入核对发现 6 个组件与 3 个函数示例声明有偏差。更新后
+  [参数表核对](evidence/dsh-0.4-desktop/quality-catalog.log) 48/48、17/17。
+  [一致性单项复测](evidence/dsh-0.4-desktop/quality-docs.log) 12 通过。
+  四部分文本按 JS 字符串长度计 7399 → 4287，减少 42.1%。日志清理本机路径和行尾空格。
+- Copy-Item 备份 desktop，File.Move 更新，Get-FileHash 对照
+  [9 个文件一致](evidence/dsh-0.4-desktop/quality-install.log)，客户端 CFF681DA…。
+  node evidence/lib/probe.mjs --what=smoke 指向 desktop 安装目录，
+  [G0 BLOCKED](evidence/dsh-0.4-desktop/quality-smoke.log)，bsk daemon
+  不可达，退出 2。未进行桌面操作或代发提问。git diff --check 退出 0，有换行提示。
+
+**待确认**  用户重启桌面后的普通问题实测。按 PLAN 同模型、同推理档、
+新会话记录首图、可操作时间、整轮耗时、调用与用量。字符数不能换算成耗时。
+固定用例不能代表模型主动选图率或所有数学内容的正确性。
+
+### 2026-12-31 桌面重启后复核
+
+用户提供重启后的截图。session-3e439707 第一轮仍显示唯一的矩形窗卡片，
+第二轮只有文字。N=21，左图窗外两侧仍有零点，右图和第一零点读数
+0.299 rad/样点保持一致。结合[源码和重放记录](evidence/dsh-0.4-desktop/plot-repair-n21.log)
+确认跨轮修改后重启恢复。桌面展开工具详情仍待核对，折叠与展开已有
+自动化测试覆盖。原回复中的公式标签仍显示为文本。仅更新日志，核对
+Git 状态、近期写入、端口、客户端哈希 FD0E0F45…，运行 git diff --check。
+
+### 2026-12-31 N=21 原卡追问
+
+用户截图显示 session-3e439707 的原卡在第一轮原位置，第二轮只显示
+文字。核对 Git 状态、近期写入、端口和安装哈希。node --input-type=module
+解压会话，第二轮一次 update 精确替换时域采样循环，磁盘与结果一致。
+buildFrameDoc 和 jsdom 重放 N=5、21、33、65，频谱 SVG、滑块和读数
+一致。N=21 时窗内 21 点，窗外 50 点。见[复核输出](evidence/dsh-0.4-desktop/plot-repair-n21.log)。
+桌面重开与折叠状态仍待用户确认。第一轮正文含 data-viz-tex 标签，
+截图显示原文。检查日志时首次遇到无 data 的事件，补空值后确认标签
+来自第一轮 assistant/message。仅记录结果，运行 git diff --check。
+
+### 2026-12-31 桌面局部修改复核
+
+用户截图显示两次追问后各有一张卡片在原回复中。核对 Git 状态、近期写入、
+3093 端口和客户端 SHA-256，安装与构建均为 FD0E0F45…。
+用 node --input-type=module 解压三份会话日志，按调用顺序逐次套用
+old_str/new_str，比对结果和磁盘文件。首次按结果 callId 查找失败，
+改用同一会话的 visualize 调用顺序，四次补丁均精确匹配。
+
+session-99009459 的离散窗在 N=4 时已有 65 个窗外零点，修改了圆点
+大小、颜色、描边和时域说明。session-396ec8fc 的连续窗在 T=0.50 ms
+时新增 10 个窗外圆点和图注。两者均在第二轮执行两次 update。
+用 buildFrameDoc 和 jsdom 重放每版，离散 N=4、21、64 和连续 T=0.5、
+1、5 ms 的频谱 SVG、滑块和读数均相同。见[复核输出](evidence/dsh-0.4-desktop/plot-repair-desktop.log)。
+本轮只记录结果，运行 git diff --check。原 session-3e439707 仍只有
+创建记录，N=21 原卡的跨轮修改和重开会话待确认。
+
+### 2026-12-31 新对话交接：矩形窗局部修复
+
+用户启动 PLAN 第 3 项，流式预览开发继续暂停。基于 main 498cc5b，
+本地未提交。按 AGENTS.md 核对 Git 日志、状态、近期写入和 3093 端口。
+按 [ADR-017](docs/decisions/ADR-017-CROSS-TURN-HTML-REPAIR.md) 给成功的
+HTML update 加标记。原调用位置显示最新结果，沿用会话和路径的参数状态。
+同轮保留原调用 ID 和序号。更新模型指引，要求精确匹配最小片段。
+
+两次单项回归先红，跨轮出现两张卡，同轮丢失原调用位置。
+首次类型检查因测试标记推断为 string 失败，补上 TurnCard 类型。
+运行 pnpm exec vitest run tests/turn-cards.spec.tsx tests/fragment.spec.ts
+tests/frame-state.spec.tsx tests/tool.spec.ts，86 项通过。pnpm run typecheck
+通过。 [pnpm run check](evidence/dsh-0.4-desktop/plot-repair-check.log)
+类型检查和构建通过，48 个文件，963 项通过，4 项跳过。git diff --check
+通过，有换行提示。回归输出见同目录 plot-repair-red、anchor-red、targeted 日志。
+
+node tmp/repair-check.mjs 在历史卡副本上只改左图采样循环。
+N=21 时 21 个非零样点、50 个窗外零点。N=5、21、33、65 的右图 SVG
+与读数一致，重放通过。过期、缺失、歧义、非法补丁均拒绝，文件未变。
+见[本地验证](evidence/dsh-0.4-desktop/plot-repair-local.log)。
+
+已备份并安装 desktop，9 个文件的 Get-FileHash 均匹配。
+见[安装记录](evidence/dsh-0.4-desktop/plot-repair-install.log)。
+node evidence/lib/probe.mjs --what=smoke 在 G0 返回 BLOCKED，退出码 1，
+bsk daemon 不可达。[环境记录](evidence/dsh-0.4-desktop/plot-repair-smoke.json)。
+待用户用桌面快捷方式重启，在 session-3e439707 的「矩形窗越长，频谱主瓣越窄」
+原会话发送「左图补上窗外的零点」，核对原位置、唯一卡片、N=21 和右图，
+再重新打开会话检查。禁止 Computer Use，用户亲自发送。
+
+### 2026-12-30 外部仓库源码调研
+
+按用户意图在 tmp/stream-research 克隆 VIE main 6802fbd 和
+dsh-visualizer master af61080。后者完整传输中断，改用浅克隆并
+检出 src、tests、vendor。双方 Git 状态干净。核对 VIE 0.35.0 的
+局部修改、锚点、状态恢复，及 dsh-visualizer 0.9.0 的评论与错误重绘。
+VIE 公开源码检查通过 25 项，独立修订检查通过。dsh-visualizer
+首次测试缺少宿主快照映射，链接 vendor 后 7 个文件通过 51 项。
+见[调研记录](docs/reports/2026-12-30-VISUAL-REPOSITORIES.md)和
+[命令输出](evidence/dsh-0.4-desktop/related-repos.log)。
+本次只记录研究，流式预览继续暂停。未在 DSH 安装外部仓库。
+
+### 2026-12-30 暂缓流式预览开发
+
+用户确认桌面输入框上方先出现公式和滑块，结束后折叠与展开各有一张
+可见卡片。因等待时间长、预览窗口短，按用户要求暂停开发。流式版本
+仍在本地，已安装。仅记录实测和源码调研，未改代码、构建或安装。
+
+用 Node 的 zstdDecompressSync 读取四个 Qoder CN 矩形窗会话，
+按首个 visualize 的 tool-call-chunks 时间戳计算首段参数和完整
+滑块标签相对 turn/start 的时间。首段参数在 18.439 至 57.657 秒，
+滑块仅比 tool/result 提前 1.898 至 4.003 秒。复核两个仓库的固定
+提交，详见[时序与外部实现](evidence/dsh-0.4-desktop/README.md#流式预览时序与外部实现)。
+执行 git status、git log、端口与文件时间检查、git diff --check。
+本轮无产品测试。
+
+### 2026-12-30 流式预览桌面会话复核
+
+用户提供 session-3e439707 的正式卡片截图。核对安装哈希与仓库构建，
+Node 解压会话记录，得到一次 visualize、两张联动图、14 段参数。
+第 4 段带完整滑块，第 5 段带零点读数。整轮 40.194 秒，50757 token。
+运行 `node tmp/stream-desktop.mjs` 重放实际片段。首次在 jsdom
+关闭窗口时仍有 MutationObserver 待处理，等待一个事件循环后复测通过。
+预览无脚本和 SVG，正式卡片四个窗长和状态恢复通过。保存的图只列窗内
+样本，未指定精确零点。截图和日志无法测量实际首屏时间与折叠过程。
+本次只更新[实测记录](evidence/dsh-0.4-desktop/README.md#流式预览桌面复核)。
+
+### 2026-12-30 绘图推送与流式预览
+
+用户要求先推送绘图版本，再继续 PLAN 第 2 步。清理证据日志行尾空白后，
+`git diff --cached --check` 通过。提交 498cc5b，`git push origin main`
+成功，`git ls-remote origin refs/heads/main` 确认远端为
+498cc5ba9dd84f8f40ce911c13f10d925668295d。后续流式预览改动在本地。
+
+检查 DSH 0.4.0-rc.1 的 Chat 和 Tool 源码。轮尾仅在 turn/end 发布，
+工具行可被折叠，按计划保留输入区预览。支持 source 与旧 fragment，
+预览仅展示静态标记和公式，结果到达后交给正式卡片。隐藏行暂停挂载，
+取消和失败清除预览，忽略迟到的消息。用户本次授权开发覆盖试用范围限制。
+
+先在三个相关 spec 上复现三项失败，再迭代检查。中途有空参数清理、
+隐藏行重复挂载、主题切换重发和测试参数类型问题，均已处理。
+`pnpm exec vitest run tests/fragment.spec.ts tests/streaming-preview.spec.ts tests/stream-assembly.spec.ts tests/frame-helpers.spec.ts tests/live-style.spec.tsx tests/turn-cards.spec.tsx`
+通过 92 项。`node tmp/stream-edge.mjs` 确认预览脚本执行 0 次，交接后
+正式脚本执行 1 次。`pnpm run check` 退出 0，类型检查、构建通过，
+961 项通过，4 项跳过。更新桌面安装并核对 11 个文件哈希。自动 smoke
+在 G0 因协议差异、缺少会话和 agent tab 报 BLOCKED，退出 1。
+桌面重启后仍需用户用实际会话确认预览、折叠和回放。
+[证据](evidence/dsh-0.4-desktop/README.md#流式预览)
+
 ### 2026-12-30 离散采样图桌面确认
 
 用户在原会话 6e35cfbf 发送更新请求。截图确认 N=4 时四根蓝色茎线、
@@ -264,7 +625,7 @@ hash and React act warnings. Desktop activation and saving remain untested.
 | HEAD | see `git log -1` |
 | Upstream baseline | dsh-visualize `cf6b3a3`, dsh-intelligent-ui `0b08749`, open-intelligent-ui `16ef264` |
 | **Installed DSH host** | Desktop CLI **0.4.0-rc.1**. Global `dsh` on PATH **0.2.1-rc.5**. |
-| **Daily profile** | `~/.dsh/profiles/desktop` uses the local `@dsh-unified/visualize` 0.1.1 package. The current client bundle starts with `63926FAF…`. See `evidence/dsh-0.4-desktop/README.md`. |
+| **Daily profile** | `~/.dsh/profiles/desktop` uses the local `@dsh-unified/visualize` 0.1.1 package. The current client bundle starts with `FD0E0F45…`. See `evidence/dsh-0.4-desktop/plot-repair-install.log`. |
 | **Plugin compile baseline** | DSH **0.4.0-rc.1**, Cordis 4.3.0, React 19.3.1. |
 
 ## 2. Current stage

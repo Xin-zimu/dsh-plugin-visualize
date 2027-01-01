@@ -160,6 +160,15 @@ describe('visualizeMetaFromArgs', () => {
 })
 
 describe('extractStreamingFragment', () => {
+  it('reads the current source field and distinguishes HTML from OpenUI and updates', () => {
+    expect(extractStreamingFragment('{"title":"Plot","source":"<div>hi')).toBe('<div>hi')
+    expect(extractStreamingFragment('{"source":"\\n\\u003cdiv>hi')).toBe('\n<div>hi')
+    expect(extractStreamingFragment('{"backend":"html","source":"<p>x</p>"}')).toBe('<p>x</p>')
+    expect(extractStreamingFragment('{"backend":"openui","source":"root = Text(1)"}')).toBeUndefined()
+    expect(extractStreamingFragment('{"action":"update","new_str":"<p>x</p>"}')).toBeUndefined()
+    expect(visualizeMetaFromArgs('{"source":"<p>x</p>"}')?.fragment).toBe('<p>x</p>')
+  })
+
   it('is undefined before the fragment key streams in', () => {
     expect(extractStreamingFragment('{"title": "X", "fr')).toBeUndefined()
   })

@@ -1,0 +1,24 @@
+session-3e439707-5896-463b-a20b-33f829c48d2b [
+  [ undefined, 1594, 'visualization-0b05a282.whale.html' ],
+  [ 'update', 1616, 'visualization-0b05a282.whale.html' ]
+]
+raw formula tags in assistant text events [ 'assistant/message' ]
+disk matches latest result; turns [ 1, 2 ]
+old   for (let k = -half; k <= half; k++) stems.push([k, 1]); new   for (let k = -35; k <= 35; k++) stems.push([k, Math.abs(k) <= half ? 1 : 0]);
+patch 1 exact match 57 to 79
+sample counts by level [ 5 ]
+sample counts by level [ 66, 5 ]
+sample counts by level [ 66, 5 ]
+5 [ '5', '1.257' ] 5 dots, last radius 3 => 71 dots, last radius 3 spectrum, readouts and slider identical
+sample counts by level [ 21 ]
+sample counts by level [ 50, 21 ]
+sample counts by level [ 50, 21 ]
+21 [ '21', '0.299' ] 21 dots, last radius 3 => 71 dots, last radius 3 spectrum, readouts and slider identical
+sample counts by level [ 33 ]
+sample counts by level [ 38, 33 ]
+sample counts by level [ 38, 33 ]
+33 [ '33', '0.190' ] 33 dots, last radius 3 => 71 dots, last radius 3 spectrum, readouts and slider identical
+sample counts by level [ 65 ]
+sample counts by level [ 6, 65 ]
+sample counts by level [ 6, 65 ]
+65 [ '65', '0.097' ] 65 dots, last radius 3 => 71 dots, last radius 3 spectrum, readouts and slider identical

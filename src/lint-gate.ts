@@ -80,7 +80,7 @@ export class FragmentLintGate {
         sizeBytes,
         warnings: warnings.length === 0
           ? ''
-          : `Lint warnings (the card rendered; patch these if they matter, positions are line:column in the ${patched ? 'patched card' : 'fragment'}):\n${formatFindings(warnings)}`,
+          : `Lint warnings (the card rendered. Skip cosmetic updates. Positions are line:column in the ${patched ? 'patched card' : 'fragment'}):\n${formatFindings(warnings)}`,
       }
     }
 

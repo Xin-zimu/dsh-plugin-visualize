@@ -1,4 +1,59 @@
-# DSH Desktop 0.4.0-rc.1 实测
+# DSH Desktop 0.4 实测
+
+## 三项 P0 重启复测，2027-01-01
+
+用 Node 的 zstdDecompressSync 读取六份 session.v4.jsonl.zstd，按相同问题
+配对。耗时取 turn/start 到 turn/end，跨度取第一次开始到最后结束，含取消
+和重试间隔。[记录摘要](retest-sessions.log)仅保留题目、模型、时间、工具与用量。
+
+| 问题 | 上次含卡片（秒） | 本次取消次数 | 本次最后一轮纯文本（秒） | 本次总跨度（秒） |
+| --- | ---: | ---: | ---: | ---: |
+| 时移 | 67.572 | 2 | 13.838 | 162.480 |
+| RC | 51.180 | 1 | 5.733 | 140.503 |
+| 反向传播 | 39.009 | 2 | 7.507 | 162.346 |
+
+旧会话用 qoder-cn/dfmodel，每题都有 visualize。新会话的首次请求记录为
+qoder-cn/dfmodel，最终均为 deepseek-flash。六个新请求头均无 visualize，
+三题均无卡片。五次中止均记录为用户取消，日志不足以判断等待原因。
+时移题仍有两次 grep 并引用旧记录。正文给出了负相移，RC 的开头把
+电压与电压变化率混淆，反传题忽略了激活重算。无法据此验收插件提速、
+布局或卡片数学表达。
+
+单独用 Electron 的 Node 模式导入桌面 app.asar 内的 Cordis、dsh-tools
+0.4.0-rc.2 和已安装插件。使用真实 ToolsService、最小 systemPrompt、
+skills 和 fs 替身，在选择 agent 工具注册表之前调用 apply。
+初次[模拟 skill 的输出模式不完整](retest-desktop-red.log)，补齐
+additionalProperties 后分别测试有无 skill。两者在[修复前](retest-desktop-before.log)
+都抛 ToolRegistryUnavailableError。改用 getRegistration 后，
+[本地构建](retest-desktop-build.log)和[安装副本](retest-desktop-after.log)
+均能注册并提供指引。此实验可复现启动故障，未取得用户进程的异常栈。
+[安装校验](retest-install.log)后，[桌面自动化](retest-smoke.log)在 G0 受阻。
+未重启应用，未提交新问题。
+
+## 三项 P0 复核，2026-12-31
+
+[四个原会话](quality-four-trials.log)中时移题有三次文件读取，反传题的同一
+VZ101 出现两次，模型随后只修改了边框。新工具在注册时能找到 skill 时
+不提供磁盘路径，精简宿主保留文件入口。[定向检查](p0-targeted.log)覆盖
+两个分支和成功回复的警告计数。新模型调用次数和端到端等待时间尚未测量。
+
+[独立 Edge 布局](p0-edge-final.log)使用原会话最后一份 HTML，buildFrameDoc
+开启 inlinePlots，在隔离的 sandbox iframe 中测试。测试页按父组件的相同
+尺寸规则接收消息，React 父组件另由 frame-state.spec.tsx 测试。首次
+--dump-dom 尚未收到报告。改用现有 plot-check 的有界本地 Edge 测量方法，
+等实际计时器回报后读取结果。输入列宽 2200、720、320 像素，720 使用暗色。
+日志的 dims 是各图宽、高和父容器高度，overflow 是文档横向溢出量。
+
+| 卡片 | 宽屏下的宽 × 高 | 720 下的高度 | 320 下的高度 |
+| --- | --- | --- | --- |
+| 时移 | 1320 × 968 | 836 | 1008 |
+| RC | 840 × 545 | 545 | 495 |
+| 反向传播 | 840 × 515 | 515 | 432 |
+
+9 项文档横向溢出量均为 0，内容高度均在 iframe 内。原卡 126 个滑块位置及
+末值回放见[复核输出](p0-original-replay.log)。旧卡里的 4.6τ 近似值和
+相位文案保留。新写法使用精确表达式、显式近似标记并区分带符号变化和
+绝对值。实际 DSH 自动检查在 [G0](p0-smoke.log) 受阻。
 
 ## 主动调用测试，2026-12-30
 
@@ -183,3 +238,94 @@ DeepSeek-Flash · Qoder CN。推理档位未从记录确认。用 Node 的
 [会话确认](discrete-confirm.log)。通过 Node 标准输入运行重放检查，
 首次使用临时脚本的相对导入路径失败，改用仓库根路径后
 [五个窗长和状态恢复通过](discrete-saved.log)。
+
+## 流式预览
+
+2026-12-30，绘图版本 498cc5b 推送后开始。检查本地 0.4.0-rc.1 依赖
+`dsh-client-ui-chat/src/client/conversation-nodes/turn-tail.ts` 的
+`tailData`，只在 turn/end 时发布轮尾。工具行可在折叠时隐藏。
+`dsh-client-ui-conversation/src/client/skeleton/ConversationContent.tsx`
+在输入框上方挂载 dock。采用输入区预览和正式卡片交接。
+
+最初三个回归[失败](plot-stream-red.log)，包括 source 读取、工具调用
+过早清理和预览执行脚本。中途[空参数清理失败](plot-stream-first.log)，
+修订后[通过](plot-stream-second.log)。新增折叠检查[失败两项](plot-stream-fold-red.log)，
+隐藏行暂停挂载后[通过](plot-stream-fold.log)。主题切换测试
+[首次失败](plot-stream-theme.log)，[第二次仍失败](plot-stream-theme2.log)，
+改为每次加载直接发送最新前缀后[通过](plot-stream-theme3.log)。
+中途类型检查发现测试 token 推断成单个字面量，改为 string。
+
+六个相关 spec [通过 92 项](plot-stream-targeted.log)，包括两次调用间
+插入正文、重放、取消、迟到分片、主题和两种折叠时机。
+`node tmp/stream-edge.mjs` 在独立 Edge 的 allow-scripts 沙箱中分三次
+发送矩形窗片段。先显示公式，再显示滑块，完整脚本到达时仍未执行。
+替换为正式帧后执行一次，生成两张图，N=4 的宽度为 0.500。
+四次采样各一帧。[浏览器结果](plot-stream-edge.log)
+
+`pnpm run check` [退出 0](plot-stream-check.log)，961 项通过、4 项跳过。
+桌面备份并更新，[11 个哈希一致](plot-stream-install.log)。
+`node evidence/lib/probe.mjs --what=smoke --installed=<desktop插件lib>`
+[G0 BLOCKED](plot-stream-smoke.json)，协议不匹配，缺少 BSK_SESSION
+和 agent tab，退出 1。桌面实际出图时间、折叠和回放待用户验证。
+
+## 流式预览桌面复核
+
+2026-12-30 23:00。核对 desktop 与仓库的 client.js 和 index.js 哈希。
+在 3e439707 会话中，`qoder-cn/dfmodel` 一次调用 visualize，无更新，
+整轮 40.194 秒。输入 4629，输出 5552，缓存读取 40576，总计 50757。
+会话记录、工具结果和保存文件的 HTML 一致。按 tool-call-chunks 的
+time0 和 dt 还原 14 段参数。滑块标签在 32.288 秒到达，零点输出在
+32.487 秒到达，脚本在 34.128 秒闭合，工具结果在 34.382 秒返回。
+这些是参数和结果时间，截图只显示正式卡片。此次没有 data-viz-tex，
+零点公式是普通文本。[会话汇总](plot-stream-desktop.log)
+
+`node tmp/stream-desktop.mjs` 用原始分片重放，首次过早关闭 jsdom
+导致观察器报错，等待一轮后重试。第 4 段出现 input，第 5 段出现
+读数元素，预览期间脚本和 SVG 数量均为零。核对 N=5、21、33、65
+的茎线数量、读数和状态恢复。截图 N=21 时第一零点为 0.299 rad/样点。
+模型只提供窗内样本，未指定 keyPoints。重放中有插值偏差，N=33 时
+第一零点距零线约 3.7 px。实际出图、操作时刻和折叠过程仍待确认。
+[重放结果](plot-stream-desktop-replay.log)
+
+## 流式预览时序与外部实现
+
+用户确认重启后输入区先出现公式和滑块，生成结束后折叠和展开均只见
+一张卡片。用户认为预览出现太晚，暂停开发。下表取四次矩形窗问题的
+首次 visualize 调用，以 turn/start 为零点。Node 解压会话日志，
+按 tool-call-chunks 的 time0 和累计 dt 找到第一段参数以及首次出现
+完整 input 标签的分片。结果取同一 callId 的 tool/result。
+这些时间是数据到达时刻，实际绘制需要录屏测量。[原始汇总](plot-stream-timing.jsonl)
+
+| 会话前缀 | 首段参数 (s) | 滑块标签 (s) | 工具结果 (s) | 滑块提前 (s) | 整轮 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| fb6fe3e1 | 57.657 | 59.639 | 63.642 | 4.003 | 73.558 |
+| 43d0aad5 | 30.052 | 31.888 | 33.786 | 1.898 | 36.687 |
+| 6e35cfbf | 18.439 | 19.007 | 21.056 | 2.049 | 26.390 |
+| 3e439707 | 31.688 | 32.288 | 34.382 | 2.094 | 40.194 |
+
+四次均为 qoder-cn/dfmodel，生成内容和插件版本有差异。最后一轮
+首段参数到达前已过去整轮的 78.8%。把预览刷新间隔从 150 ms 缩到
+50 ms 只能影响已有分片的调度。首段参数之前没有图形内容可供展示。
+
+- dsh-visualizer 以助手步骤建立正文节点，分块解码 HTML，读取标题
+  和加载提示。按动画帧合并更新，最小间隔 50 ms。文档完成后在预览帧
+  内协调 DOM 并执行脚本。工具调用被记录后隐藏流式节点，正式工具行
+  接手，折叠后可用轮尾。它使用的事件名为 assistant/chunk。
+  [节点](https://github.com/abiddotdev/dsh-visualizer/blob/af61080/src/client/stream-node.ts)
+  [参数解析](https://github.com/abiddotdev/dsh-visualizer/blob/af61080/src/client/partial-args.ts)
+  [调度](https://github.com/abiddotdev/dsh-visualizer/blob/af61080/src/client/stream-bridge.ts)
+  [渲染](https://github.com/abiddotdev/dsh-visualizer/blob/af61080/src/client/shell.ts)
+- VIE 以调用 ID 锚定正文节点，消费 assistant/live-chunk。文档按完整
+  块验证并显示，图形块的 HTML 字段闭合后可在 JavaScript 生成期间
+  先显示静态图。最终确认时启用脚本。代码分别记录预览、就绪和可见
+  时间，并检查图形是否有实质内容。
+  [正文节点](https://github.com/alccs/dsh-visual-intelligence-engine/blob/9c4d0e8/src/view/flow-answer.js)
+  [块解析](https://github.com/alccs/dsh-visual-intelligence-engine/blob/9c4d0e8/src/shared/preview.js)
+  [激活](https://github.com/alccs/dsh-visual-intelligence-engine/blob/9c4d0e8/src/runtime/preview.js)
+  [测量](https://github.com/alccs/dsh-visual-intelligence-engine/blob/9c4d0e8/src/view/generated.js)
+
+两仓库仅做源码核查。VIE 的演示包含离线截图，声明的宿主范围低于
+0.3.0。未在本机 DSH 0.4.0-rc.1 上安装两者。恢复研究时优先测量
+首张有意义的图和首次可操作时间。复杂问题可先输出一个独立的图解
+再继续解释。单图问题优先缩短首次工具调用前的等待时间。
+[VIE 演示与版本](https://github.com/alccs/dsh-visual-intelligence-engine/blob/9c4d0e8/README.md)

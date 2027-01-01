@@ -1,0 +1,9 @@
+Isolated Electron Node run, desktop app.asar dependencies, installed plugin, stub skills/systemPrompt/fs, no agent registry selected.
+index.js SHA256 f02d996b09816316e5a018494ece654e804c57f0303844c68aba168dfed99399
+dsh-tools 0.4.0-rc.2
+apply failure ToolRegistryUnavailableError The selected tool registry is unavailable. Load a native or PTC tool registry in this composition before running the agent.
+{"skill":false,"registered":null,"guidance":false}
+apply failure ToolRegistryUnavailableError The selected tool registry is unavailable. Load a native or PTC tool registry in this composition before running the agent.
+{"skill":true,"registered":null,"guidance":false}
+
+exit 1

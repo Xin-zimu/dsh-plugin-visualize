@@ -4,7 +4,7 @@ A map of where things are. **Nothing here is a status snapshot.** For state, rea
 `session-log.md` and `STAGE.md`; for what the tree actually is, run `git status`
 and `git log`. If this file ever disagrees with those, this file is wrong.
 
-Read in this order: `AGENTS.md` (binding rules) → `session-log.md` §7 (where the
+Read in this order: `AGENTS.md` (binding rules) → the newest entry in `session-log.md` (where the
 last session stopped) → `STAGE.md` (what this stage may touch).
 
 ---
@@ -14,7 +14,7 @@ last session stopped) → `STAGE.md` (what this stage may touch).
 | Question | File |
 | --- | --- |
 | How do I work in this repo? | `AGENTS.md` — binding, read it first |
-| Where did the last session stop? | `session-log.md` §7 |
+| Where did the last session stop? | The top entry in `session-log.md` |
 | What is this stage allowed to touch, and when is it done? | `STAGE.md` |
 | What is the project for? | `PLAN.md` |
 | How are the layers organised? | `docs/architecture/SYSTEM_ARCHITECTURE.md` |

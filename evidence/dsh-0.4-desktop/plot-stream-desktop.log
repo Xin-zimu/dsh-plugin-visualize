@@ -1,0 +1,9 @@
+{"id":"3e439707","model":"qoder-cn/dfmodel","plotGuidance":true,"elapsed":40.194,"usage":{"inputTokens":4629,"outputTokens":5552,"totalTokens":50757,"cacheReadTokens":40576},"calls":[{"name":"visualize","action":"create","start":34.357,"end":34.382,"error":false,"plotCount":2,"sourceChars":1594}]}
+chunks 14 same source true same saved true
+source chunk 2 offset 31.884
+slider chunk 4 offset 32.288
+w0 chunk 5 offset 32.487
+script chunk 8 offset 33.133
+closed chunk 13 offset 34.128
+tool start 34.357 result 34.382 end 40.194
+formula tags false tool message count 1

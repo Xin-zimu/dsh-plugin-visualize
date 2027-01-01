@@ -24,7 +24,10 @@ example as-is only when the user explicitly requests that example.
 
 - For a mathematical relationship, put the defining equation, controls and
   live values above the plot so they stay visible on a short screen.
-- For a process, expose an input and show its effect on the output.
+  Use the chart title to refer to it in chat. Its position can change on folding.
+- For a process, show intermediate states or local changes and the final
+  result together. For a comparison, keep a common scale and a fixed reference.
+  A single sentence or a code-only request needs no card.
 - Recompute every dependent plot and readout from the same data when an
   input changes. Label axes and units.
 - Check each claim against the quantity shown. Distinguish a normalized
@@ -33,20 +36,44 @@ example as-is only when the user explicitly requests that example.
   Use one frequency convention throughout and label any conversion.
   Normalizing amplitude leaves frequency in its original units. For time in
   seconds, label the ordinary frequency axis `f (Hz)`.
-- Write each HTML equation as LaTeX inside its own element. Use
+- Check a known point and one boundary before writing. Use one calculation
+  for the curve and its readout. Handle undefined values explicitly. For
+  scientific output use `<output data-viz-out="v" data-viz-sig="6"></output>`
+  to keep six significant digits, or return a formatted string for fixed decimals.
+  Keep exact constants for calculations. For a threshold, solve the defining
+  equation before rounding. For example, reaching 99% of a first-order rise
+  takes `-Math.log(0.01)*tau`. Add `data-viz-approx` to an approximate output
+  to prefix ≈. Keep the unit outside. Use = for exact identities. For rounded
+  decimals and percentages omit the equals sign before the output. Compute
+  products before rounding, including every step of a gradient calculation.
+- Check zero derivatives against a small perturbation. At a stationary point
+  the first-order change vanishes. Higher-order terms can still change the
+  result. For example, at the minimum of a square, a small step increases it.
+- Evaluate the signed change at two inputs. Describe the direction of the
+  signed value separately from its magnitude. For positive delay, unwrapped
+  phase change decreases with frequency while its magnitude increases.
+  State the unit and distinguish wrapped phase from unwrapped slope.
+- Keep all data-viz markup inside the HTML source. In chat use Markdown math
+  such as $\frac{a}{b}$ inline and $$e^{-\frac{t}{RC}}$$ on a separate line.
+  Prefer stacked fractions, grouped superscripts and subscripts. Avoid code
+  spans, raw slashes and caret notation in explanations. For a card equation use
   `<span data-viz-tex>\frac{a}{b}</span>` inline or
   `<div data-viz-tex>\sum_{n=0}^{N-1}x[n]</div>` on a separate line.
   The card typesets these with local KaTeX 0.16.29. Omit delimiters, external
   scripts and stylesheets. Use HTML entities for & and < in the formula.
-  Keep changing values in separate output elements.
+  Keep changing values in separate output elements. Break long derivations
+  at equalities into short display equations for narrow screens.
+- Keep curve labels short. The plot legend accepts plain text, including
+  simple notation such as `V_C/V₀`, `e^(−t/τ)` and `∂L/∂x`. For complex
+  formulas, put a marked TeX caption below the plot and name each series
+  in its label. Apply the same typesetting to equations in notes and nodes.
+  Keep static symbols separate from live numbers when updating the DOM.
 - Keep the explanation short. Tell the reader what to change and what to observe.
 
-A chat visualization request is **one-shot authoring, not software development**.
-For a simple HTML plot, use the tool description directly. If you already
-loaded this skill, skip further reads when you know the formula and layout.
-Read only the references this card actually needs (usually one or two), then call
-`visualize` with your best fragment — that call is the deliverable. Aim to finish
-the whole request in a single quick pass, in about a minute of work.
+For familiar explanations including linked plots, call `visualize` directly.
+The host supplies theme and plot sizing. Omit a decorative border or use
+`var(--border)`. Leave plot heights and root widths automatic. Skip file
+reads unless a specific required feature is missing from this contract.
 
 - Do **not** create or modify workspace files, scratch scripts, harnesses,
   fixtures or test data. Do **not** run Node, DOM stubs, headless browsers,
@@ -81,9 +108,7 @@ the same slider can change a curve and the value at a marked point.
   <div id="graph"></div>
 </section>
 <script>
-const graph = dshViz.plot('#graph', {
-  x: { domain: [-2, 2], label: 'x' }, y: { domain: [-8, 8], label: 'y' }
-})
+const graph = dshViz.plot('#graph', [-2, 2, 'x'], [-8, 8, 'y'])
 dshViz.bind('#demo', ({ a }) => {
   graph.update({ curves: [{ label: 'y', value: x => a*x*x, keyPoints: [0, 1] }] })
   return { atOne: a }
@@ -201,6 +226,14 @@ not the chat column:
 - Build the controls the task needs, not a generic admin template.
 
 ## Revising a card
+
+For a user-requested local change, use the latest card source in the
+conversation. Keep the original path, title, mode, control names and
+`data-viz-keep`. Replace only the affected span. For linked plots, edit
+the target series or the call that updates it and leave the others intact.
+For a discrete sequence, include zero-valued samples outside its support
+when requested. A successful HTML update appears at the original position
+when that card is loaded.
 
 Correcting a rendered card by re-sending its whole markup costs as much as
 drawing it again and invites unrequested redesign, so patch it instead:

@@ -41,6 +41,32 @@ function catalogRow(action: string): string | undefined {
   return CATALOG.split(NL).find(line => line.startsWith(prefix))
 }
 
+describe('current documentation', () => {
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+  const readme = readFileSync('README.md', 'utf8')
+  const matrix = readFileSync('docs/upstream/MIGRATION_MATRIX.md', 'utf8')
+  const architecture = readFileSync('docs/architecture/SYSTEM_ARCHITECTURE.md', 'utf8')
+  const language = readFileSync('docs/specifications/OPENUI_LANGUAGE.md', 'utf8')
+  const functions = readFileSync('docs/specifications/FUNCTION_CATALOG.md', 'utf8')
+
+  it('identifies the install source and package version separately from trial work', () => {
+    expect(readme).toContain('Package version `' + manifest.version + '`')
+    expect(readme).toContain('git clone ' + manifest.repository.url.replace(/^git\+|\.git$/g, ''))
+    expect(readme).toContain('Unreleased')
+  })
+
+  it('reports measured component and function coverage', () => {
+    for (const doc of [readme, CATALOG, matrix, architecture, language]) {
+      expect(doc).toContain(RENDERED_COMPONENTS.length + '/' + DECLARED.length + ' OpenUI components')
+    }
+    for (const doc of [functions, language, readme]) {
+      expect(doc).toContain(FUNCTION_NAMES.length + ' function signatures')
+    }
+    const rows = Array.from(CATALOG.matchAll(/^\| `(\w+)` \| /gm), m => m[1])
+    expect(rows.sort()).toEqual([...DECLARED].sort())
+  })
+})
+
 describe('every declared component is drawn', () => {
   it('has no declared component without a renderer', () => {
     const missing = DECLARED.filter(n => !RENDERED_COMPONENTS.includes(n))

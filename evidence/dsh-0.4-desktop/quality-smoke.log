@@ -1,0 +1,7 @@
+node evidence/lib/probe.mjs --what=smoke --installed=<desktop-plugin>/lib
+{
+BLOCKED: bsk daemon is not reachable: Command failed: bsk status --json
+ "verdict": "BLOCKED",
+ "reason": "bsk daemon is not reachable: Command failed: bsk status --json"
+}
+exit 2

@@ -1,0 +1,24 @@
+pnpm exec vitest run tests/tool.spec.ts tests/frame-helpers.spec.ts tests/frame-state.spec.tsx --reporter=dot
+
+ RUN  v4.1.10 <repo>
+
+stdout | tests/tool.spec.ts > visualizeTool description > keeps the common path compact, self-contained and scoped to the card
+visualize prompt characters {
+  description: 2025,
+  guidance: 821,
+  parameters: 1367,
+  skillListing: 154
+}
+
+stdout | tests/tool.spec.ts > visualizeTool description > avoids filesystem detours on a skill-enabled host and teaches signed and approximate results
+skill-enabled description + guidance characters 1550 821
+
+··························································
+
+ Test Files  3 passed (3)
+      Tests  58 passed (58)
+   Start at  22:28:35
+   Duration  3.04s (transform 684ms, setup 0ms, import 1.84s, tests 2.39s, environment 802ms)
+
+
+exit 0

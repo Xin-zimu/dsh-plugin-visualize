@@ -226,6 +226,10 @@ before the final script draws the curve. Record those milestones separately.
 
 ### 3. Repair one part of an interactive explanation
 
+The owner started the HTML repair trial on 2026-12-30. The
+[cross-turn decision](docs/decisions/ADR-017-CROSS-TURN-HTML-REPAIR.md)
+uses the original card's position and the latest validated result.
+
 Build on the existing `update` operation. Explore stable block identifiers
 and revision checks for correcting one curve, annotation or control. Validate
 the change before replacing the saved card. A failed or stale update should

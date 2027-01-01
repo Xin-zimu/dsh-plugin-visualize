@@ -1,10 +1,8 @@
 # openui-lang, as implemented here
 
-Status: **partial**. This document describes what the fork accepts today. It is
-not a description of upstream's full dialect; that is `8/48` and `17/73` short.
-The component and function tables are the authority —
-`src/backends/openui/signatures.ts` — and the skill text is generated from them,
-so this file and the tables cannot drift.
+The renderer draws 48/48 OpenUI components. The skill derives its list of
+73 function signatures from [the language tables](../../src/backends/openui/signatures.ts).
+The [component catalog](COMPONENT_CATALOG.md) records action support.
 
 ## Shape
 
@@ -58,8 +56,9 @@ Every finding is `{ code, severity, message }` with `VZO…` codes and a line in
 the message. Parsing never throws: a hostile program produces diagnostics, not an
 exception, because the host calls the parser outside a `try`.
 
-## Not implemented
+## Evaluation
 
-`evaluate` (stage 2), actions beyond the name check, `@Each` evaluation, and the
-31 components / 56 functions upstream ships. Unknown names are rejected rather
-than accepted-and-ignored, so a model cannot be taught a name that does nothing.
+The evaluator resolves references, local state and `@Each` templates.
+Unknown names produce diagnostics. The action dispatcher handles local
+changes and standalone clipboard presses. It refuses `@OpenUrl` and
+`@ToAssistant` even though the language recognizes both names.

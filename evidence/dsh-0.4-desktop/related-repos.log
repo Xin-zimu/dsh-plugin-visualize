@@ -1,0 +1,77 @@
+VIE 6802fbd8a9a12dfdfb912b6d55dbca53b3388565 (main)
+node --input-type=module -e "import { sourceChecks } from './scripts/source-checks.mjs'; console.log('checks', await sourceChecks(process.cwd()))"
+SOURCE CHECK package identity and runtime files
+SOURCE CHECK long article is lossless and retains original block ids and control position
+SOURCE CHECK both repair indexes keep their anchors after internal text splitting
+SOURCE CHECK paragraph preferences cannot exhaust an otherwise sufficient scene budget
+SOURCE CHECK invalid templates never echo a huge value back to the model
+SOURCE CHECK wire boundary preserves "👩🏽‍🔬"
+SOURCE CHECK wire boundary preserves "é"
+SOURCE CHECK wire boundary preserves "\r\n"
+SOURCE CHECK wire boundary preserves "{{/shared/size|integer}}"
+SOURCE CHECK wire boundary preserves "\\{{/shared/size|integer}}"
+SOURCE CHECK text rejects /null/ at its actual field without consuming a revision
+SOURCE CHECK text rejects /array/ at its actual field without consuming a revision
+SOURCE CHECK text rejects /number/ at its actual field without consuming a revision
+SOURCE CHECK text rejects /101.*100/ at its actual field without consuming a revision
+SOURCE CHECK text rejects /Unknown article text binding/ at its actual field without consuming a revision
+SOURCE CHECK text rejects /Too many live text slots/ at its actual field without consuming a revision
+SOURCE CHECK text rejects /nodes/ at its actual field without consuming a revision
+SOURCE CHECK managed SVG and compact panel contract
+SOURCE CHECK provable frozen drawing diagnosis
+SOURCE CHECK HTML-owned interaction stays compatible
+SOURCE CHECK unused controls return a structured advisory
+SOURCE CHECK dsh-go receives a bounded chart while WebUI keeps its source
+SOURCE CHECK native mode declaration is optional for desktop dependencies
+SOURCE CHECK deferred questions have a native view and a bounded mobile preview
+SOURCE CHECK script syntax failure is not reported as rendering success
+checks 25
+Exit 0
+
+VIE independent document update probe, node --input-type=module
+import fs from 'node:fs'
+import vm from 'node:vm'
+import assert from 'node:assert/strict'
+const h=vm.createContext({TextEncoder,console,VIEJavaScriptParser:vm.Script,defineTool:x=>x})
+vm.runInContext(fs.readFileSync('package/lib/index.js','utf8').replace(/^import[^\n]+\n/gm,'').replace(/^export\s+/gm,'')+';this.tool=createExplainImplementation();',h)
+const agent={}
+async function run(args,id) {
+ h.args=JSON.stringify(args)
+ return (await h.tool.execute(vm.runInContext('JSON.parse(args)',h),{agent,callId:id})).meta
+}
+const block=body=>({type:'text',title:'Readout',body})
+const original=await run({document:{title:'Test',blocks:[{type:'figure',html:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20"/></svg>'},block('First')]}},'original')
+assert.equal(original.valid,true,original.error)
+const update=(revision,body,id)=>run({visualId:original.visualId,baseRevision:revision,changes:[{index:1,block:block(body)}]},id)
+const result=await update(1,'Corrected','patch')
+assert.equal(result.valid,true,result.error)
+assert.equal(result.revision,2)
+assert.equal(result.anchorCallId,'original')
+const stale=await update(1,'Out of date','stale')
+assert.equal(stale.valid,false)
+assert.match(stale.error,/STALE_REVISION/)
+const bad=await update(2,null,'invalid')
+assert.equal(bad.valid,false)
+const result2=await update(2,'Corrected again','patch2')
+assert.equal(result2.revision,3)
+assert.equal(result2.anchorCallId,'original')
+const fig=meta=>meta.source.trim().split('\n').map(JSON.parse).find(v=>v.type==='GenerativeFigure')
+assert.ok(fig(original))
+assert.deepEqual(fig(original),fig(result2))
+console.log('created 1; updated 2; stale and malformed rejected; updated 3; anchor and figure retained')
+created 1; updated 2; stale and malformed rejected; updated 3; anchor and figure retained
+Exit 0
+
+dsh-visualizer af61080a04babd75feb7dc8eac0986b266ea8fdb (master)
+Full clone: curl 56 schannel, early EOF. Shallow sparse clone: src, tests, vendor.
+Initial run: 38 passed; turn-tail.client.spec.ts could not resolve @deepseek-ai/dsh-client-runtime/client.
+Mapped that dependency to vendor/harness-client-runtime via local node_modules junction.
+node ../../../node_modules/vitest/vitest.mjs run tests/stream-bridge.client.spec.ts tests/partial-args.client.spec.ts tests/fix-prompt.spec.ts tests/widget-storage.spec.ts tests/annotate.spec.ts tests/turn-tail.client.spec.ts tests/stream-node.client.spec.ts
+RUN  v4.1.10 <repo>/tmp/stream-research/dsh-visualizer
+
+
+ Test Files  7 passed (7)
+      Tests  51 passed (51)
+   Start at  23:24:53
+   Duration  626ms (transform 445ms, setup 0ms, import 1.27s, tests 35ms, environment 1ms)
+Exit 0

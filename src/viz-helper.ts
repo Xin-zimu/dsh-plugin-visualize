@@ -59,6 +59,7 @@
 
 import type { ChartPreset, StyleId } from './style.ts'
 import { plotScript } from './plot.ts'
+import { labelMathScript } from './label-math.ts'
 
 /** Wire type of the frame→card composer prompt (`dshViz.prompt`). */
 export const PROMPT_MESSAGE_TYPE = 'dsh-visualize:prompt'
@@ -106,8 +107,8 @@ export function vizHelperScript(style: StyleId, chart: ChartPreset, promptToken?
 (function () {
   var STYLE = ${JSON.stringify(style)};
   var CHART = ${JSON.stringify(chart)};
-  var PROMPT_TOKEN = ${JSON.stringify(promptToken ?? null)};
-  var STATE_TOKEN = ${JSON.stringify(state.token ?? null)};
+  var PROMPT_TOKEN = ${scriptJson(promptToken ?? null)};
+  var STATE_TOKEN = ${scriptJson(state.token ?? null)};
   var saved = ${scriptJson(state.values ?? {})};
   var GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|-apple-system|emoji|math)$/;
   var paint = null;
@@ -403,7 +404,20 @@ export function vizHelperScript(style: StyleId, chart: ChartPreset, promptToken?
       var out = render(p) || {};
       root.querySelectorAll('[data-viz-out]').forEach(function (el) {
         var k = el.getAttribute('data-viz-out'), v = own(out, k) ? out[k] : p[k];
-        if (v !== undefined) el.textContent = typeof v === 'number' ? fmt(v) : String(v);
+        if (v === undefined && !own(out, k)) return;
+        var sig = Number(el.getAttribute('data-viz-sig'));
+        var precision = Number.isInteger(sig) && sig >= 1 && sig <= 21 ? { sig: sig } : undefined;
+        var text = v == null ? '\\u2014' : typeof v === 'number' ? fmt(v, precision) : String(v);
+        if (el.hasAttribute('data-viz-approx')) {
+          // An approximate readout owns its relation sign. Touch only a
+          // plain adjacent separator, never a comparison or a formula node.
+          var label = el.previousSibling;
+          if (label && label.nodeType === 3) {
+            label.data = label.data.replace(/(^|[^<>=!≤≥≈])(?:=|≈)\\s*$/, '$1');
+          }
+          if (text !== '\\u2014' && text.trim() && !text.trim().startsWith('≈')) text = '≈ ' + text;
+        }
+        el.textContent = text;
       });
       return p;
     }
@@ -469,6 +483,7 @@ export function vizHelperScript(style: StyleId, chart: ChartPreset, promptToken?
       if (on) selectTab(list, on, false);
     });
   });
+  ${labelMathScript}
   ${plotScript}
   window.dshViz = {
     style: STYLE, color: color, chartDefaults: chartDefaults, fontsReady: fontsReady,

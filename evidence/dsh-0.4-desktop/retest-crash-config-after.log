@@ -1,0 +1,3 @@
+BasicCompactionEngine OK {"thresholdRatio":0.4,"auto":true,"headroomTokens":65536,"maxOverflowRetries":1,"retainRatio":0.16,"retainTail":false}
+
+exit 0

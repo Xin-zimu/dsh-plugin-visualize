@@ -1,0 +1,42 @@
+
+ RUN  v4.1.10 <repo>
+
+ ❯ tests/turn-cards.spec.tsx (29 tests | 1 failed) 239ms
+     × resends the current prefix on a theme switch and drops queued updates on settlement 82ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/turn-cards.spec.tsx > preview handoff > resends the current prefix on a theme switch and drops queued updates on settlement
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) }, { …(3) } ]
+
+- Expected
++ Received
+
+@@ -2,11 +2,6 @@
+    {
+      "fragment": "<p>First</p>",
+      "token": "streaming-preview:v",
+      "type": "dsh-visualize:stream",
+    },
+-   {
+-     "fragment": "<p>First</p>",
+-     "token": "streaming-preview:v",
+-     "type": "dsh-visualize:stream",
+-   },
+  ]
+
+ ❯ tests/turn-cards.spec.tsx:97:24
+     95|       expect(second).not.toBe(first)
+     96|       expect(second.style.colorScheme).toBe('dark')
+     97|       expect(messages).toEqual(Array(2).fill({ type: STREAM_MESSAGE_TY…
+       |                        ^
+     98|       render(JSON.stringify({ source: '<p>Late</p>' }))
+     99|       act(() => root.render(null))
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 91 passed (92)
+   Start at  22:49:00
+   Duration  2.32s (transform 1.39s, setup 0ms, import 4.66s, tests 1.31s, environment 1.97s)

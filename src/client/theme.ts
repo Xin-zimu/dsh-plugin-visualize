@@ -10,6 +10,32 @@
  * outside DSH.
  */
 
+import { useEffect, useState } from 'react'
+
+/**
+ * Re-render trigger for host theme switches: bumped whenever the host flips
+ * appearance, so each frame document re-resolves the bridged palette.
+ * @returns a counter that changes on every theme change.
+ */
+export function useThemeTick(): number {
+  const [themeTick, setThemeTick] = useState(0)
+  useEffect(() => {
+    const bump = () => setThemeTick(tick => tick + 1)
+    const observer = new MutationObserver(bump)
+    // Both mount points: DSH toggles dark via a body attribute, other hosts
+    // conventionally re-theme via root-element attributes.
+    observer.observe(document.documentElement, { attributes: true })
+    observer.observe(document.body, { attributes: true })
+    const media = matchMedia('(prefers-color-scheme: dark)')
+    media.addEventListener('change', bump)
+    return () => {
+      observer.disconnect()
+      media.removeEventListener('change', bump)
+    }
+  }, [])
+  return themeTick
+}
+
 /** Host design token → frame variable bridge (values resolved per render). */
 const TOKEN_BRIDGE: readonly (readonly [string, string])[] = [
   ['foreground', '--dsw-alias-label-primary'],

@@ -19,7 +19,8 @@ import {
   cardsBefore, foldCard, resetEnclosingTurns, selectTurnCards, TURN_CARDS_KEY, turnCardsDefinition, TurnCards,
   type TurnCard,
 } from '../src/client/TurnCards.tsx'
-import { STREAM_KEY } from '../src/client/StreamingPreview.tsx'
+import { Preview, STREAM_KEY } from '../src/client/StreamingPreview.tsx'
+import { HEIGHT_MESSAGE_TYPE, STREAM_MESSAGE_TYPE } from '../src/shell.ts'
 import { cardStateKey, cardStates, resetCardStates, STORAGE_PREFIX, type StateStorage } from '../src/client/card-state.ts'
 import { openuiStateKey } from '../src/client/openui-state.ts'
 import type { OpenUIMeta, VisualizeMeta } from '../src/fragment.ts'
@@ -65,6 +66,48 @@ beforeAll(() => {
   window.matchMedia ??= (() => ({ addEventListener() {}, removeEventListener() {} })) as never
 })
 
+describe('preview handoff', () => {
+  it('resends the current prefix on a theme switch and drops queued updates on settlement', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    const args = JSON.stringify({ source: '<p>First</p>' })
+    const render = (argsRaw: string) => act(() => root.render(<Preview callId="v" argsRaw={argsRaw} />))
+    const messages: unknown[] = []
+    const load = () => {
+      const frame = host.querySelector('iframe')!
+      frame.contentWindow!.postMessage = message => { messages.push(message) }
+      act(() => frame.dispatchEvent(new Event('load')))
+      return frame
+    }
+    try {
+      render(args)
+      const first = load()
+      const report = (source: Window) => act(() => window.dispatchEvent(new MessageEvent('message', {
+        source, data: { type: HEIGHT_MESSAGE_TYPE, token: 'streaming-preview:v', height: 600 },
+      })))
+      report(window)
+      expect(first.style.height).toBe('0px')
+      report(first.contentWindow!)
+      expect(first.style.height).toBe('300px')
+      await act(async () => { document.body.setAttribute('data-ds-dark-theme', '') })
+      const second = load()
+      expect(second).not.toBe(first)
+      expect(second.style.colorScheme).toBe('dark')
+      expect(messages).toEqual(Array(2).fill({ type: STREAM_MESSAGE_TYPE, token: 'streaming-preview:v', fragment: '<p>First</p>' }))
+      render(JSON.stringify({ source: '<p>Late</p>' }))
+      act(() => root.render(null))
+      await new Promise(resolve => setTimeout(resolve, 170))
+      expect(messages).toHaveLength(2)
+      expect(host.querySelector('iframe')).toBeNull()
+    } finally {
+      act(() => root.unmount())
+      host.remove()
+      document.body.removeAttribute('data-ds-dark-theme')
+    }
+  })
+})
+
 describe('turn cards definition', () => {
   it('claims turn starts and successful visualize results only', () => {
     const def = turnCardsDefinition
@@ -83,6 +126,13 @@ describe('turn cards definition', () => {
       result(8, 'c', meta('viz/a.html', 'A2')),
     ])
     expect(state.cards.map(card => [card.callId, card.meta.title])).toEqual([['c', 'A2'], ['b', 'B']])
+  })
+
+  it('retains the original HTML call when a patch arrives in its own turn', () => {
+    const first = meta('viz/a.html', 'A')
+    const updated = { ...first, action: 'update', fragment: '<p>Fixed</p>' }
+    const state = reduce([result(3, 'a', first), result(5, 'b', updated)])
+    expect(state.cards).toEqual([{ callId: 'a', seq: 3, meta: { ...first, fragment: '<p>Fixed</p>' } }])
   })
 
   it('publishes Turn data only, reusing the previous value while unchanged', () => {
@@ -193,6 +243,68 @@ describe('client registration', () => {
     expect(registered.has('conversation.chat.turnTail')).toBe(false)
     expect(registered.has('tool.call.toolview')).toBe(true)
     expect(registered.has('conversation.input.dock')).toBe(true)
+  })
+})
+
+describe('cross-turn HTML repair', () => {
+  it('updates the original card on both surfaces, suppressing the later copy even after replay', async () => {
+    const path = 'viz/chart.html'
+    const original = { callId: 'first', seq: 3, meta: meta(path, 'Original') }
+    const revised: TurnCard = { callId: 'repair', seq: 8, meta: { ...meta(path, 'Corrected'), action: 'update' } }
+    const views = [original, revised]
+    const listeners = new Set<() => void>()
+    const first = turnWith([original])
+    let later: readonly TurnCard[] = []
+    const second = {
+      data: {
+        get: () => ({ cards: later }),
+        source: () => ({
+          getSnapshot: () => ({ cards: later }),
+          subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener) },
+        }),
+      },
+    }
+    const timeline = { turnOrder: [1, 2], turns: new Map<number, unknown>([[1, first], [2, second]]) }
+    const useChat = (read: (state: unknown) => unknown) => read({ timeline })
+    const Tail = TurnCards as unknown as ComponentType<Record<string, unknown>>
+    const Tool = VisualizeCard as unknown as ComponentType<Record<string, unknown>>
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    const draw = () => act(() => root.render(<>
+      {views.map((card, index) => (
+        <section key={card.callId} data-turn={index + 1}>
+          <div hidden>
+            <Tool useChat={useChat} visualizeSession="s1" callId={card.callId}
+              block={{ kind: 'result', isError: false, content: [], meta: card.meta }} />
+          </div>
+          <Tail useChat={useChat} visualizeSession="s1" turn={index === 0 ? first : second}
+            seq={10} useVisualizeFolds={(select: (folded: boolean) => boolean) => select(true)} />
+        </section>
+      ))}
+    </>))
+    const check = () => {
+      expect(host.querySelectorAll('iframe')).toHaveLength(1)
+      expect(host.querySelector('[data-turn="1"] iframe')?.getAttribute('srcdoc')).toContain('Corrected')
+      expect(host.querySelector('[data-turn="2"] iframe')).toBeNull()
+    }
+    try {
+      draw()
+      act(() => {
+        later = [revised]
+        listeners.forEach(listener => listener())
+      })
+      check()
+      draw()
+      await act(async () => { host.querySelectorAll('[hidden]').forEach(el => el.removeAttribute('hidden')) })
+      check()
+      act(() => root.render(null))
+      draw()
+      check()
+    } finally {
+      act(() => root.unmount())
+      host.remove()
+    }
   })
 })
 
@@ -309,6 +421,7 @@ describe('turn tail draws both backends (P3-06)', () => {
     try {
       act(() => root.render(<VisualizeCard {...props} />))
       expect(visible()).toBe(2)
+      expect(row.querySelectorAll(selector)).toHaveLength(0)
       await act(async () => { row.removeAttribute('hidden') })
       expect(row.querySelectorAll(selector)).toHaveLength(1)
       expect(tail.host.querySelectorAll(selector)).toHaveLength(0)
@@ -316,6 +429,7 @@ describe('turn tail draws both backends (P3-06)', () => {
       expect(visible()).toBe(2)
       await act(async () => { row.dataset.chatMotion = 'collapse' })
       expect(tail.host.querySelectorAll(selector)).toHaveLength(1)
+      expect(row.querySelectorAll(selector)).toHaveLength(0)
       await act(async () => { row.setAttribute('hidden', 'until-found') })
       await act(async () => { delete row.dataset.chatMotion })
       expect(visible()).toBe(2)

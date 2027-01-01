@@ -1,0 +1,8 @@
+Isolated Electron Node run, desktop app.asar dependencies, workspace build, stub skills/systemPrompt/fs, no agent registry selected.
+index.js SHA256 cc975d83525386990c61f53a28c22480949a9d81cdcc1a42b835001a56007e4d
+dsh-tools 0.4.0-rc.2
+{"skill":"after","registered":"visualize","guidance":true,"fileHint":false,"math":true,"description":1479}
+{"skill":"before","registered":"visualize","guidance":true,"fileHint":false,"math":true,"description":1479}
+{"skill":"missing","registered":"visualize","guidance":true,"fileHint":false,"math":true,"description":1479}
+
+exit 0

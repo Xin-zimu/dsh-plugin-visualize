@@ -869,3 +869,44 @@ can still write custom HTML. First check continuous sampling, exact points,
 gaps, slider changes and replay. Then check discrete samples and linked views.
 Record browser layout checks and desktop trials separately. Preview handoff
 and local repair remain proposals.
+
+## Streaming preview — 2026-12-30
+
+**Paused by the owner.** The desktop showed the formula and slider before
+completion, with one visible card in each fold state. The preview arrived
+late in the turn. See the [timing study](evidence/dsh-0.4-desktop/README.md#流式预览时序与外部实现).
+Further implementation awaits a new owner decision.
+
+The owner started [part 2](PLAN.md#2-show-the-explanation-where-the-reader-needs-it)
+after pushing the plotting changes. DSH 0.4.0-rc.1 publishes its turn tail
+only at turn end and can hide the tool row when folding. Use the existing
+input dock during generation, then the validated result in the transcript.
+Check both argument names, inert markup, cancellation, late chunks, theme
+changes, two calls, folding and replay. Record independent checks and
+desktop observations separately.
+
+## Local HTML repairs — 2026-12-30
+
+The owner started [part 3](PLAN.md#3-repair-one-part-of-an-interactive-explanation).
+Use the existing exact-text update and the latest validated descriptor at
+the original card position across turns. Test the existing rectangular
+window with the owner's request to show the out-of-window zeros. Preserve
+the spectrum and N=21 across folding and replay. Keep the streaming work
+paused. The owner submitted the follow-up and observed the original card after restart.
+Expanded desktop tool details still need observation.
+
+## Interactive explanation quality — 2026-12-31
+
+The owner requested shorter waits, mathematical accuracy, cross-topic use and
+consistent version documentation. This trial covers the tool and skill text,
+compact plot axes, numeric displays, existing tests and desktop installation.
+Keep preview development paused. Measure prompt length separately from desktop
+latency. Fixture calculations establish helper behavior only. Use the
+[ordinary prompt protocol](PLAN.md#acceptance-for-the-proposal) for model
+selection and first-interaction measurements. Keep the release tag unchanged.
+
+The owner prioritized three issues from the four desktop trials. Reduce
+reference reads and cosmetic repairs, size inline plots to their available
+space, and clarify mathematical sign, formula formatting and approximation.
+Retain the file fallback for minimal hosts. Keep original conversations
+intact. Check old card replay separately from new model output.

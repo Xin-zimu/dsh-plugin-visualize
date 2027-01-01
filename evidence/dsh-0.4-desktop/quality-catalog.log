@@ -1,0 +1,36 @@
+node --input-type=module (stdin)
+import { COMPONENTS, FUNCTIONS } from './src/backends/openui/signatures.ts'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+const read=p=>fs.readFileSync(p,'utf8')
+const table=read('docs/specifications/COMPONENT_CATALOG.md').split('\n')
+const func=read('docs/specifications/FUNCTION_CATALOG.md').split('\n')
+const componentRows=table.filter(l=>/^\| `\w+` \| /.test(l))
+assert.equal(componentRows.length, COMPONENTS.length)
+for(const c of COMPONENTS) {
+ const cols=componentRows.find(l=>l.startsWith('| `'+c.name+'` |')).split('|')
+ assert.equal(cols[2].trim(),c.group)
+ assert.equal(cols[3].trim().replaceAll('`',''),c.args.map(a=>a.name+(a.required?'':'?')).join(', ')||'—')
+}
+const selected=func.filter(l=>/^\| `@\w+` \| /.test(l))
+for(const row of selected) {
+ const cols=row.split('|').map(v=>v.trim().replaceAll('`','').replaceAll(' ',''))
+ assert.equal(cols[2],FUNCTIONS.find(f=>'@'+f.name===cols[1]).signature.replaceAll(' ',''))
+}
+const packageInfo=JSON.parse(read('package.json'))
+assert.ok(read('README.md').includes('Package version `'+packageInfo.version+'`'))
+assert.ok(read('README.md').includes('git clone '+packageInfo.repository.url.replace(/^git\+|\.git$/g,'')))
+for(const file of ['README.md','docs/upstream/MIGRATION_MATRIX.md','docs/architecture/SYSTEM_ARCHITECTURE.md','docs/specifications/OPENUI_LANGUAGE.md','docs/specifications/COMPONENT_CATALOG.md'])assert.ok(read(file).includes(COMPONENTS.length+'/'+COMPONENTS.length+' OpenUI components'))
+console.log('Component signatures matched:',componentRows.length,'of',COMPONENTS.length)
+console.log('Documented function examples matched:', selected.length,'of',selected.length,'from',FUNCTIONS.length,'functions')
+console.log('README version and repository URL match package.json', packageInfo.version)
+const sizes=file=>[...read('evidence/dsh-0.4-desktop/quality-'+file+'.log').matchAll(/^  (?:description|guidance|parameters|skillListing): (\d+)/gm)].map(m=>Number(m[1]))
+const before=sizes('red'),after=sizes('targeted')
+const sum=a=>a.reduce((s,n)=>s+n,0)
+console.log('Lengths in JS string units (description, guidance, JSON parameters, skill listing):',before,after,sum(before),sum(after),((1-sum(after)/sum(before))*100).toFixed(1)+'% smaller')
+
+--- Output ---
+Component signatures matched: 48 of 48
+Documented function examples matched: 17 of 17 from 73 functions
+README version and repository URL match package.json 0.1.1
+Lengths in JS string units (description, guidance, JSON parameters, skill listing): [ 3127, 1546, 2221, 505 ] [ 1931, 835, 1367, 154 ] 7399 4287 42.1% smaller

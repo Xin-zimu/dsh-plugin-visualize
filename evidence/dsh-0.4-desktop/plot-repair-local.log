@@ -1,0 +1,9 @@
+only the time series loop changed, validated update marker and stored descriptor match
+stale rejected; saved source unchanged
+missing rejected; saved source unchanged
+ambiguous rejected; saved source unchanged
+invalid rejected; saved source unchanged
+N 21 inside 21 outside 50 right SVG identical; replay ok
+N 5 inside 5 outside 66 right SVG identical; replay ok
+N 33 inside 33 outside 38 right SVG identical; replay ok
+N 65 inside 65 outside 6 right SVG identical; replay ok

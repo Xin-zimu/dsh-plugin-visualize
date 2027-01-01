@@ -25,27 +25,32 @@ in `evidence/`.
 | `src/index.ts` | `src/index.ts` | adapted — builds the backend registry, registers HTML first | verified (build + install) |
 | `src/tool.ts` | `src/core/legacy-tool.ts` | rewritten — routed through the dispatcher | verified (`tests/tool.spec.ts`, `tests/lint-gate.spec.ts`) |
 | `src/tool.ts` | `src/tool.ts` | adapted — compatibility wrapper accepting both call shapes | verified (`tests/tool.spec.ts`) |
-| `src/fragment.ts` | `src/fragment.ts` | kept | verified |
+| `src/fragment.ts` | `src/fragment.ts` | adapted — scan HTML `source` and legacy `fragment` | verified (`tests/fragment.spec.ts`) |
 | `src/lint.ts` | `src/lint.ts` | kept | verified (`tests/lint*.spec.ts`) |
-| `src/lint-gate.ts` | `src/lint-gate.ts` | kept; now called before the backend runs | verified (`tests/lint-gate.spec.ts`) |
-| `src/shell.ts` | `src/shell.ts` | kept — the HTML security envelope | verified (`tests/shell.spec.ts`) |
-| `src/frame-css.ts` | `src/frame-css.ts` | kept | verified |
+| `src/lint-gate.ts` | `src/lint-gate.ts` | adapted — report HTML warnings once with source positions, discourage cosmetic repair | verified (`tests/lint-gate.spec.ts`) |
+| `src/shell.ts` | `src/shell.ts` | adapted — inert preview markup, local math and plot size reporting, sandbox and CSP | verified (`tests/shell.spec.ts`, `tests/frame-helpers.spec.ts`) |
+| `src/frame-css.ts` | `src/frame-css.ts` | adapted for wrapping HTML legends and MathML label sizing | `tests/frame-helpers.spec.ts` |
 | `src/window-doc.ts` | `src/window-doc.ts` | kept | verified |
 | `src/images.ts` | `src/images.ts` | kept — SSRF guard untouched | verified (`tests/images.spec.ts`, partial on Windows) |
 | `src/storage.ts` | `src/storage.ts` | kept | verified (`tests/storage.spec.ts`, partial on Windows) |
 | `src/style.ts` | `src/style.ts` | kept | verified |
-| `src/style-guide.ts` | `src/style-guide.ts` | kept | verified |
+| `src/style-guide.ts` | `src/style-guide.ts` | adapted — disk guide fallback for hosts without scoped guidance or a registered skill tool | `tests/tool.spec.ts` |
 | `src/style-files.ts` | `src/style-files.ts` | kept | verified (partial on Windows) |
 | `src/self-repair.ts` | `src/self-repair.ts` | kept | verified (`tests/self-repair.spec.ts`) |
-| `src/skill.ts` | `src/skill.ts` | adapted — backend section + generated language reference | pending (no test yet) |
-| `src/viz-helper.ts` | `src/viz-helper.ts` | kept | verified |
+| `src/skill.ts` | `src/skill.ts` | adapted — backend section + generated language reference | covered by `tests/tool.spec.ts` and `tests/style.spec.ts` |
+| `src/viz-helper.ts` | `src/viz-helper.ts`, `src/plot.ts`, `src/label-math.ts` | adapted with linked plots, legends and dynamic mathematical readouts | `tests/frame-helpers.spec.ts` |
 | `src/client/index.tsx` | `src/client/index.tsx` | kept | verified |
 | `src/client/TurnCards.tsx` | `src/client/TurnCards.tsx` | **adapted — nested-dispatch fix** | verified (`tests/turn-cards.spec.tsx`, +5) |
-| `src/client/VisualizeCard.tsx` | same | kept | verified |
-| `src/client/StreamingPreview.tsx` | same | kept | verified |
+| `src/client/VisualizeCard.tsx` | same | adapted — settled HTML, frame-specific height reports and bounded inline widths including diagrams | verified (`tests/turn-cards.spec.tsx`, `tests/frame-state.spec.tsx`) |
+| `src/client/StreamingPreview.tsx` | same | adapted — retain the dock through validation, retire previews on result or cancellation | verified (`tests/stream-assembly.spec.ts`, `tests/streaming-preview.spec.ts`) |
 | `src/client/*` (rest) | same | kept | verified |
-| `assets/visualize-skill.md` | `assets/visualize-skill.md` | kept | — |
+| `assets/visualize-skill.md` | same | adapted for dual backends and local interaction | `tests/tool.spec.ts` |
 | `tsdown.config.ts` | same | kept | verified (build) |
+
+The former preview executed completed scripts before validation. The preview
+now shows markup and locally typeset formulas. Scripts run on the settled
+surface, which avoids duplicate execution during generation. See the
+[streaming evidence](../../evidence/dsh-0.4-desktop/plot-stream-edge.log).
 
 ## dsh-intelligent-ui (`0b08749`)
 
@@ -76,30 +81,15 @@ shape of the problem. Recording them keeps "kept from upstream" honest.
 | Action dispatch | `src/client/openui-actions.ts` (new) | Upstream runs actions from `30-render.js:599-647` against a mutable store. The fork's dispatcher is pure — it returns a patch that the card applies through its one state channel — so a Button and a Slider cannot diverge in validation or persistence. `@Set` and `Action([...])` keep upstream's semantics, including its pre-click snapshot contract. |
 | `@Reset(...)` arguments | `src/client/openui-actions.ts` | **Divergence reproduced, not introduced.** Upstream's executor calls `store.reset()` with no argument (`20-store.js:112-118`), so `@Reset($a, $b)` resets everything and its bindings are never read. The fork does the same and emits an `action.reset-ignores-args` note so the gap is recorded; selecting variables by argument would be a semantic change needing its own decision. |
 
-## Component coverage — 19 of 48 render
+## Component coverage
 
-The language parses and evaluates all 48 (`src/backends/openui/signatures.ts`);
-the renderer draws 19. Measured, not remembered: `tests/openui-inventory.spec.tsx`
-imports the renderer's own `RENDERED_COMPONENTS` and the language's table and
-prints the split. A name may only appear in the *rendered* column if it is in
-`COMPONENTS` — the probe asserts that no renderer name is phantom.
-
-(The previous probe, `evidence/phase-3/component-inventory.mjs`, mirrored the
-renderer's table as a hand-written literal and still reported 8 / 48 after the
-4A-1 renderers existed. It is superseded; see D19 in the 4A-1 manifest.)
-
-| Group | Total | Rendered | Missing (stage 4A batch) |
-| --- | --- | --- | --- |
-| Layout | 9 | Col, Row, Box, Grid, Card, Divider, Spacer | Carousel, Popover (4A-5) |
-| Text | 10 | Title, Text, Caption, Label, Badge, Link, List, ListItem, Quote, Code | **— complete** |
-| Inputs | 13 | Button, Slider | Input, TextArea, Select, SegmentedControl, Checkbox, RadioGroup, DatePicker, Timer, Form, IconButton, Pressable (**4A-3**) |
-| Drawing | 10 | — | Svg, G, Circle, Ellipse, Rect, Line, Path, Polyline, Polygon, SvgText (**4A-5**) |
-| Media and data | 4 | — | Table, Chart, Icon, Image (**4A-4**) |
-| Play | 2 | — | Flashcard, Celebration (4A-5) |
-
-**Status: 19/48 `ported`; 29 pending.** Each batch moves its own rows to
-`verified` only when its exit criteria are met, browser evidence included — the
-same rule as every other row in this file.
+The renderer draws 48/48 OpenUI components. See the
+[component catalog](../specifications/COMPONENT_CATALOG.md) for all names
+and `tests/openui-inventory.spec.tsx` for the measured comparison.
+The rows below document early migration decisions. Later batches cover
+[inputs](../reports/PHASE-4A-3-REPORT.md),
+[media and data](../reports/PHASE-4A-4-REPORT.md) and
+[drawing, disclosure and play](../reports/PHASE-4A-5-REPORT.md).
 
 ### 4A-1 rows (browser-verified)
 
@@ -129,7 +119,7 @@ adaptations of upstream's renderers.
 | `List` (`:889-941`) | same | **adapted** — marker vocabulary, item shapes and the truncation notice follow upstream; the 500-row cap becomes a stated 200-row cap with a visible notice. **Defect D20 fixed here:** the row must consult the raw descriptor, or a nested `ListItem` renders two rows | verified |
 | `ListItem` (`:943-958`) | same | **adapted** — title/description/marker/children order preserved | verified |
 | `Quote` (`:960-972`) | same | **adapted** — `<blockquote>` with a 2px brand side rule and an optional cite line | verified |
-| `Code` (`:974-980`, `IuiLtCodeView`) | same | **adapted** — language label, copy button and `<pre><code>`; the clipboard call is local and best-effort, not the refused `@CopyToClipboard` action | verified |
+| `Code` (`:974-980`, `IuiLtCodeView`) | same | **adapted** — language label, copy button and `<pre><code>`; the clipboard call is local and best-effort, independent of the standalone `@CopyToClipboard` action | verified |
 
 Two upstream capabilities are **deliberately refused** by `Link`, recorded in
 ADR-008 rather than dropped silently: protocol-relative `//host/x`, `mailto:`,
@@ -141,9 +131,9 @@ vocabulary's `--font-mono` **does not exist in the host**. `Code` is the first
 component to need a mono stack, so the candidates were measured first and the
 bridge went to `--dsw-font-markdown-code-font-family` (D21).
 
-### External actions — recognised, refused, not implemented
+### Action support
 
-`ACTION_STEPS` declares six steps; three execute. The other three are listed in
+`ACTION_STEPS` declares six steps. Four execute. The other two are listed in
 `UNSUPPORTED_STEPS` (`src/client/openui-actions.ts`) so a program that uses one
 gets an `action.unsupported` refusal naming it, rather than a silent no-op.
 
@@ -152,15 +142,15 @@ gets an `action.unsupported` refusal naming it, rather than a silent no-op.
 | `@Set` | `store.set(binding.name, value(args[1]))` (`:609-616`) | **implemented**, reproduced | — |
 | `@Reset` | `store.reset()`, arguments ignored (`:618-620`) | **implemented**, divergence recorded | — |
 | `Action([...])` | runs each step in order (`:639-642`) | **implemented**, reproduced | — |
-| `@OpenUrl` | protocol-checked `window.open` (`:622-629`) | **refused** | protocol allowlist; needs its own ADR (4B) |
-| `@CopyToClipboard` | `navigator.clipboard.writeText` + legacy fallback (`:631-634`, `:649-…`) | **refused** | real-gesture-only, permission refusal reported (4B) |
-| `@ToAssistant` | `toAssistant(utilRawText(...))` (`:635-638`) | **refused** | fill the composer, never auto-submit (4B) |
+| `@OpenUrl` | protocol-checked `window.open` (`:622-629`) | **refused** | external open deferred under ADR-014 |
+| `@CopyToClipboard` | `navigator.clipboard.writeText` + legacy fallback (`:631-634`, `:649-…`) | **implemented** | standalone press only, ADR-013 |
+| `@ToAssistant` | `toAssistant(utilRawText(...))` (`:635-638`) | **refused** | message attribution required under ADR-016 |
 
 ## open-intelligent-ui (`16ef264`)
 
 | Upstream capability | Fork location | How | Status |
 | --- | --- | --- | --- |
-| `src/lib/library.ts` (48 components) | `src/client/OpenUICard.tsx` `COMPONENTS` | rewritten — 19 of 48 drawn; the coverage table above is the authority | 19 ported / 29 pending |
+| `src/lib/library.ts` (48 components) | `src/client/OpenUICard.tsx` `COMPONENTS` | rewritten — all declared components drawn | see component coverage |
 | `src/lib/functions/` | — | **dropped — reference only.** The fork's `functions.ts` is ported from `dsh-intelligent-ui`'s `src/lang/functions.js` (row above); comparing both snapshots found no implementation shared with this one | dropped |
 | `src/lib/components/map/` | — | pending — needs a network policy ADR first | pending |
 | `src/lib/components/media.tsx` (`SearchImage`) | — | pending — needs its own service | pending |

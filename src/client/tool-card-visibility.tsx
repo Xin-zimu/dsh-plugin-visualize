@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 // DSH keeps folded rows mounted under hidden="until-found". Track the visible
 // toolviews by session and call, including overlapping mounts during replay.
@@ -39,6 +39,7 @@ export function ToolCard({ session, callId, children }: {
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
@@ -48,6 +49,7 @@ export function ToolCard({ session, callId, children }: {
       const next = !element.closest('[hidden], [data-turn-process-hidden="true"], [data-chat-motion="collapse"]')
       if (next === shown) return
       shown = next
+      setMounted(shown)
       changeVisibility(key, shown ? 1 : -1)
     }
     const observer = new MutationObserver(update)
@@ -63,5 +65,7 @@ export function ToolCard({ session, callId, children }: {
       if (shown) changeVisibility(key, -1)
     }
   }, [session, callId])
-  return <div ref={ref}>{children}</div>
+  // Keep the observer mounted while folded. An invisible iframe would run
+  // the same script as the turn-tail frame and compete for saved state.
+  return <div ref={ref}>{mounted ? children : null}</div>
 }

@@ -1,0 +1,55 @@
+pnpm exec vitest run tests/frame-helpers.spec.ts
+
+ RUN  v4.1.10 D:/Deepseek WorkSpace/dsh-plugin-visualize
+
+ ❯ tests/frame-helpers.spec.ts (33 tests | 2 failed) 2554ms
+     × lays out RC legends outside SVG, keeping series colours, labels and values through redraws 57ms
+     × typesets changing gradients and inline notes without nesting math or touching unrelated text 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > formula labels in teaching cards > lays out RC legends outside SVG, keeping series colours, labels and values through redraws
+AssertionError: expected  to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:141:24
+    139|       await paint()
+    140|       const labels = () => document.querySelectorAll('#plot > [data-vi…
+    141|       expect(labels()).toHaveLength(2)
+       |                        ^
+    142|       expect(labels()[0]!.querySelectorAll('mfrac msub')).toHaveLength…
+    143|       expect(labels()[0]!.querySelectorAll('msup mfrac')).toHaveLength…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/frame-helpers.spec.ts > formula labels in teaching cards > typesets changing gradients and inline notes without nesting math or touching unrelated text
+AssertionError: expected  to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:174:48
+    172|       await settle()
+    173|       const g = document.querySelector('#g')!
+    174|       expect(g.querySelectorAll('math mfrac')).toHaveLength(1)
+       |                                                ^
+    175|       expect(document.querySelectorAll('section p msub')).toHaveLength…
+    176|       expect(document.querySelectorAll('section p msup')).toHaveLength…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 31 passed (33)
+   Start at  16:08:58
+   Duration  15.89s (transform 949ms, setup 0ms, import 12.48s, tests 2.55s, environment 0ms)
+
+exit 1

@@ -26,15 +26,17 @@ import type {
 import type { HostObservable, InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 // Type-only: pulls the `conversation.chat.turnTail` SlotMap declaration.
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import { visualizationFrom, type VisualizationDescriptor } from '../fragment.ts'
+import { visualizationFrom, type VisualizationDescriptor, type VisualizeMeta } from '../fragment.ts'
 import { Frame, type VisualizePromptInjected } from './VisualizeCard.tsx'
 import { liveStyle } from './style.ts'
 import { OpenUICard, stateKeyFor } from './OpenUICard.tsx'
 import { cardStateKey } from './card-state.ts'
 import { toolCardKey, useVisibleToolCards } from './tool-card-visibility.tsx'
+import { TURN_CARDS_KEY, useCardRevision } from './card-revisions.ts'
+import type { UseChat } from '@deepseek-ai/dsh-client-ui-chat/client'
 
 /** Definition kind and Turn data key; namespaced by package to stay unique. */
-export const TURN_CARDS_KEY = 'dsh-visualize'
+export { TURN_CARDS_KEY }
 
 /** One settled card, keyed by the call that produced it. */
 export interface TurnCard {
@@ -161,6 +163,12 @@ export function foldCard(cards: readonly TurnCard[], card: TurnCard): readonly T
   if (cards.some(existing => existing.callId === card.callId)) return cards
   const index = cards.findIndex(existing => existing.meta.path === card.meta.path)
   if (index === -1) return [...cards, card]
+  const original = cards[index]!
+  if (card.meta.kind === 'visualize' && card.meta.action === 'update' && original.meta.kind === 'visualize') {
+    const meta = { ...card.meta }
+    if (original.meta.action !== 'update') delete meta.action
+    return cards.map((existing, at) => at === index ? { ...original, meta } : existing)
+  }
   return cards.map((existing, at) => at === index ? card : existing)
 }
 
@@ -247,11 +255,13 @@ const listStyle: CSSProperties = {
  * @param props - the card, the session it renders in, and the prompt sink.
  * @returns the card, or null when its descriptor is not one this build draws.
  */
-function TurnTailCard({ card, session, prompt }: {
-  readonly card: TurnCard
+interface TailProps {
   readonly session: string | undefined
   readonly prompt: VisualizePromptInjected['visualizePrompt']
-}) {
+  readonly useChat: UseChat | undefined
+}
+
+function TurnTailCard({ card, session, prompt, useChat }: TailProps & { card: TurnCard }) {
   if (card.meta.kind === 'intelligent_ui') {
     return (
       <OpenUICard
@@ -261,14 +271,18 @@ function TurnTailCard({ card, session, prompt }: {
       />
     )
   }
-  // A hidden toolview can remain mounted. Its height reports use the bare call id.
+  return <HtmlTailCard meta={card.meta} callId={card.callId} session={session} prompt={prompt} useChat={useChat} />
+}
+
+function HtmlTailCard({ meta, callId, session, prompt, useChat }: TailProps & { meta: VisualizeMeta; callId: string }) {
+  const current = useCardRevision(useChat, callId, meta)
+  if (current === null) return null
   return (
     <Frame
-      key={card.callId}
-      meta={card.meta}
-      callId={`turn-tail:${card.callId}`}
+      meta={current}
+      callId={`turn-tail:${callId}`}
       prompt={prompt}
-      stateKey={cardStateKey(session, card.meta.path, card.callId)}
+      stateKey={cardStateKey(session, meta.path, callId)}
     />
   )
 }
@@ -280,7 +294,7 @@ function TurnTailCard({ card, session, prompt }: {
  * @param props - turn owner props plus the injected folding selector.
  * @returns the turn's cards, or null.
  */
-export function TurnCards({ turn, seq, useVisualizeFolds, visualizePrompt, visualizeSession }: PropsRuntime<'conversation.chat.turnTail'> & TurnCardsInjected) {
+export function TurnCards({ turn, seq, useChat, useVisualizeFolds, visualizePrompt, visualizeSession }: PropsRuntime<'conversation.chat.turnTail'> & TurnCardsInjected) {
   const folds = useVisualizeFolds(value => value)
   const visible = useVisibleToolCards()
   const cards = cardsBefore(turn, seq).filter(card => !visible.has(toolCardKey(visualizeSession, card.callId)))
@@ -293,6 +307,7 @@ export function TurnCards({ turn, seq, useVisualizeFolds, visualizePrompt, visua
           card={card}
           session={visualizeSession}
           prompt={visualizePrompt}
+          useChat={useChat}
         />
       ))}
     </div>

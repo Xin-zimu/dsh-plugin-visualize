@@ -1,0 +1,24 @@
+pnpm exec vitest run tests/tool.spec.ts tests/style.spec.ts tests/style-setting.spec.ts tests/lint-gate.spec.ts tests/frame-helpers.spec.ts tests/frame-state.spec.tsx tests/turn-cards.spec.tsx tests/page-launcher.spec.tsx tests/shell.spec.ts --reporter=dot
+
+ RUN  v4.1.10 <repo>
+
+······stdout | tests/tool.spec.ts > visualizeTool description > keeps the common path compact, self-contained and scoped to the card
+visualize prompt characters {
+  description: 2025,
+  guidance: 821,
+  parameters: 1367,
+  skillListing: 154
+}
+
+···············stdout | tests/tool.spec.ts > visualizeTool description > avoids filesystem detours on a skill-enabled host and teaches signed and approximate results
+skill-enabled description + guidance characters 1550 821
+
+······················································································································
+
+ Test Files  9 passed (9)
+      Tests  139 passed (139)
+   Start at  22:31:24
+   Duration  3.49s (transform 2.15s, setup 0ms, import 4.61s, tests 3.65s, environment 2.86s)
+
+
+exit 0

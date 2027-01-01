@@ -12,7 +12,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { VisualizeMeta } from '../src/fragment.ts'
-import { buildFrameDoc, STATE_MESSAGE_TYPE } from '../src/shell.ts'
+import { buildFrameDoc, HEIGHT_MESSAGE_TYPE, STATE_MESSAGE_TYPE } from '../src/shell.ts'
 import { CARD_STATE_MAX_CHARS, type CardState } from '../src/viz-helper.ts'
 import { Frame } from '../src/client/VisualizeCard.tsx'
 import { cardStateKey, cardStates, resetCardStates, type StateStorage } from '../src/client/card-state.ts'
@@ -192,6 +192,35 @@ describe('card state relay', () => {
       window.dispatchEvent(new MessageEvent('message', { data: { type: STATE_MESSAGE_TYPE, token, state }, source }))
     })
   }
+
+  it('sizes inline plots by actual count with a bounded height and a source check', () => {
+    const { frames, unmount } = mount({ meta: A, callId: 'a' }, { meta: { ...B, mode: 'wide' }, callId: 'b' })
+    const [a, b] = frames as [HTMLIFrameElement, HTMLIFrameElement]
+    function size(frame: HTMLIFrameElement, token: string, plots: unknown, height: number) {
+      act(() => { window.dispatchEvent(new MessageEvent('message', {
+        data: { type: HEIGHT_MESSAGE_TYPE, token, plots, height }, source: frame.contentWindow,
+      })) })
+    }
+    try {
+      size(b, 'a', 3, 9999)
+      expect(a.style.height).toBe('48px')
+      expect(a.parentElement!.style.maxWidth).toBe('840px')
+      size(a, 'a', 0, 831)
+      expect(a.style.height).toBe('831px')
+      for (const [plots, width, height] of [[1, '840px', 1200], [2, '1080px', 1440], [3, '1320px', 1440], [0, '840px', 1200]] as const) {
+        size(a, 'a', plots, 9999)
+        expect(a.parentElement!.style.maxWidth).toBe(width)
+        expect(a.style.height).toBe(height + 'px')
+      }
+      size(a, 'a', 3, 1010.2)
+      expect(a.style.height).toBe('1011px')
+      size(a, 'a', '3', 9999)
+      expect(a.style.height).toBe('1200px')
+      size(b, 'b', 3, 9999)
+      expect(b.style.height).toBe('1200px')
+      expect(b.parentElement!.style.maxWidth).toBe('100%')
+    } finally { unmount() }
+  })
 
   it('stores a frame’s snapshot under its own card only', () => {
     const { frames } = mount({ meta: A, callId: 'call-a' }, { meta: B, callId: 'call-b' })

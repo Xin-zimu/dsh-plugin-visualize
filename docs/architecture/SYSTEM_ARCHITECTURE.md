@@ -78,9 +78,14 @@ exactly as it did before the fork. The tool's `backend` enum is generated from
 
 ## One card, two surfaces
 
-A settled card appears twice, on purpose: as the toolview row inside the turn's
-process, and again on the turn tail under the final answer. The host folds a
-finished turn's process by default, so the tail copy is the one the reader sees.
+The tool row and the turn tail are alternate locations for a settled card.
+The tail shows the card when the corresponding tool row is hidden or unmounted.
+Visibility follows the session and original call ID.
+
+For HTML updates, the client projects successful revisions at the first
+loaded position of the card, using the same session's turn data. Both
+surfaces use the original call's visibility and the latest validated
+descriptor. See [ADR-017](../decisions/ADR-017-CROSS-TURN-HTML-REPAIR.md).
 
 Both surfaces read the card from the same one descriptor dispatcher
 (`visualizationFrom`), and both derive the saved-state key through the same
@@ -126,11 +131,9 @@ what it means. Resolving it as a component would yield `null` and the Button
 would silently receive no action at all, which is exactly the defect this phase
 had to fix twice: once in the walker, once in the story.
 
-Scope, and why the boundary sits there: `@Set`, `@Reset` and `Action([...])` only
-touch local state. `@OpenUrl`, `@CopyToClipboard` and `@ToAssistant` reach
-outside the card, so each needs its own security review and none is implemented.
-They are listed in one set that the dispatcher refuses by name — a refusal that
-can be asserted on, rather than a silent no-op.
+Local actions include `@Set`, `@Reset` and `Action([...])`. A standalone
+`@CopyToClipboard` requires a user gesture (ADR-013). The dispatcher refuses
+`@OpenUrl` and `@ToAssistant` under ADR-014 and ADR-016.
 
 ## Data flow of one call
 
@@ -146,16 +149,10 @@ can be asserted on, rather than a silent no-op.
 7. The card is written, the descriptor is projected into persisted meta.
 8. The client renders it; on replay it is read back from meta alone.
 
-## Where the current gaps are
+## Coverage
 
-| Gap | Consequence | Closed by |
-| --- | --- | --- |
-| 8/48 components render | The OpenUI dialect draws a fraction of what it understands | Stage 4 |
-| `@OpenUrl`, `@CopyToClipboard`, `@ToAssistant` are refused | A card cannot open, copy or message | Stage 4, each after a security review |
-| `core/` has no backend-specific tests for images | An openui card with images is unexercised | Stage 3 |
-
-Closed: no evaluator (stage 2); the client rejected `kind: 'intelligent_ui'`
-(stage 3); `$state` was not persisted (ADR-006); the turn tail dropped OpenUI
-cards (P3-06); Button actions were inert (P3-07).
-
-See `session-log.md` §3 for the current, dated version of this list.
+The renderer covers 48/48 OpenUI components. The
+[component catalog](../specifications/COMPONENT_CATALOG.md) documents
+action limits. The [function catalog](../specifications/FUNCTION_CATALOG.md)
+describes the HTML frame helpers. See [stage status](../../STAGE.md) for
+the trial scope and [session log](../../session-log.md) for test evidence.

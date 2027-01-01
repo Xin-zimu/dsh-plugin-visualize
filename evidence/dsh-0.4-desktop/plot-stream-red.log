@@ -1,0 +1,89 @@
+
+ RUN  v4.1.10 <repo>
+
+ ❯ tests/fragment.spec.ts (29 tests | 1 failed | 28 skipped) 6ms
+     × reads the current source field and distinguishes HTML from OpenUI and updates 5ms
+ ❯ tests/streaming-preview.spec.ts (8 tests | 1 failed | 7 skipped) 6ms
+     × keeps the current source until the result, then ignores late chunks and clears on cancellation 5ms
+stderr | tests/frame-helpers.spec.ts > streaming frame > keeps the preview inert and runs the final script only in the settled document
+Error: Uncaught [SyntaxError: Unexpected end of input]
+    at reportException (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\helpers\runtime-script-errors.js:66:24)
+    at processJavaScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:240:7)
+    at HTMLScriptElementImpl._innerEval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+ ❯ tests/frame-helpers.spec.ts (19 tests | 1 failed | 18 skipped) 27ms
+    at ResourceQueue.push (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21)
+    at HTMLScriptElementImpl._eval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:167:12)
+    at HTMLScriptElementImpl._attach (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:49:12)
+    at HTMLDivElementImpl._insert (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\Node-impl.js:837:14)
+    at HTMLDivElementImpl._preInsert (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\Node-impl.js:758:10) about:blank:1
+window.runs=
+
+
+     × keeps the preview inert and runs the final script only in the settled document 26ms
+SyntaxError: Unexpected end of input
+    at new Script (node:vm:117:7)
+    at createScript (node:vm:269:10)
+    at Object.runInContext (node:vm:300:10)
+    at processJavaScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:238:10)
+    at HTMLScriptElementImpl._innerEval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:173:5)
+    at <repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:114:12
+    at ResourceQueue.push (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\browser\resources\resource-queue.js:53:16)
+    at HTMLScriptElementImpl._fetchInternalScript (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:113:21)
+    at HTMLScriptElementImpl._eval (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:167:12)
+    at HTMLScriptElementImpl._attach (<repo>\node_modules\.pnpm\jsdom@25.0.1\node_modules\jsdom\lib\jsdom\living\nodes\HTMLScriptElement-impl.js:49:12)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/fragment.spec.ts > extractStreamingFragment > reads the current source field and distinguishes HTML from OpenUI and updates
+AssertionError: expected undefined to be '<div>hi' // Object.is equality
+
+- Expected:
+"<div>hi"
+
++ Received:
+undefined
+
+ ❯ tests/fragment.spec.ts:164:75
+    162| describe('extractStreamingFragment', () => {
+    163|   it('reads the current source field and distinguishes HTML from OpenU…
+    164|     expect(extractStreamingFragment('{"title":"Plot","source":"<div>hi…
+       |                                                                           ^
+    165|     expect(extractStreamingFragment('{"backend":"html","source":"<p>x<…
+    166|     expect(extractStreamingFragment('{"backend":"openui","source":"roo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/frame-helpers.spec.ts > streaming frame > keeps the preview inert and runs the final script only in the settled document
+SecurityError: localStorage is not available for opaque origins
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/streaming-preview.spec.ts > stream definition > keeps the current source until the result, then ignores late chunks and clears on cancellation
+AssertionError: expected undefined to deeply equal { callId: 'v', …(1) }
+
+- Expected:
+{
+  "argsRaw": "{\"source\":\"<div>final</div>\"}",
+  "callId": "v",
+}
+
++ Received:
+undefined
+
+ ❯ tests/streaming-preview.spec.ts:96:42
+     94|     const call = { type: 'tool/call', seq: 2, data: { turn: 2, callId:…
+     95|     const result = { type: 'tool/result', seq: 3, data: { turn: 2, mes…
+     96|     expect(publish([live, call])?.value).toEqual({ callId: 'v', argsRa…
+       |                                          ^
+     97|     expect(publish([live, call, result, delta(4, 0, 'late', { id: 'v',…
+     98|     expect(publish([live, { type: 'turn/end', seq: 2, data: { turn: 2,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 53 skipped (56)
+   Start at  22:44:01
+   Duration  1.11s (transform 326ms, setup 0ms, import 1.17s, tests 39ms, environment 476ms)

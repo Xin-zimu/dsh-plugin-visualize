@@ -1,0 +1,35 @@
+pnpm exec vitest run tests/frame-helpers.spec.ts
+
+ RUN  v4.1.10 D:/Deepseek WorkSpace/dsh-plugin-visualize
+
+ ❯ tests/frame-helpers.spec.ts (34 tests | 1 failed) 2374ms
+     × stacks differentials and explicit quotients but keeps units, identifiers and paths readable 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/frame-helpers.spec.ts > formula labels in teaching cards > stacks differentials and explicit quotients but keeps units, identifiers and paths readable
+AssertionError: expected  to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/frame-helpers.spec.ts:139:51
+    137|       await settle()
+    138|       const notes = document.querySelectorAll('p')
+    139|       expect(notes[0]!.querySelectorAll('mfrac')).toHaveLength(2)
+       |                                                   ^
+    140|       expect(notes[0]!.querySelectorAll('mfrac msub')).toHaveLength(1)
+    141|       expect(notes[0]!.querySelectorAll('msup')).toHaveLength(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 passed (34)
+   Start at  16:13:22
+   Duration  12.89s (transform 604ms, setup 0ms, import 9.73s, tests 2.37s, environment 0ms)
+
+exit 1

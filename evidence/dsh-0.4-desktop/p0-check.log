@@ -1,0 +1,36 @@
+pnpm run check
+
+ RUN  v4.1.10 <repo>
+
+
+ Test Files  48 passed (48)
+      Tests  978 passed | 4 skipped (982)
+   Start at  22:32:07
+   Duration  9.96s (transform 11.02s, setup 0ms, import 23.97s, tests 24.93s, environment 43.30s)
+
+ℹ tsdown v0.22.14 powered by rolldown v1.2.3
+ℹ config file: <repo>\tsdown.config.ts
+ℹ entry: src/index.ts
+ℹ target: es2024
+ℹ tsconfig: tsconfig.json
+ℹ entry: src/client/index.tsx
+ℹ tsconfig: tsconfig.json
+ℹ Build start
+ℹ Cleaning 4 files
+ℹ Hint: consider adding deps.onlyBundle option to avoid unintended bundling of dependencies, or set deps.onlyBundle: false to disable this hint.
+See more at https://tsdown.dev/options/dependencies#deps-onlybundle
+Detected dependencies in bundle:
+- katex
+ℹ [CJS] lib\client.js  764.90 kB │ gzip: 204.28 kB
+ℹ [CJS] 1 files, total: 764.90 kB
+✔ Build complete in 980ms
+ℹ [ESM] lib\index.js    254.80 kB │ gzip: 79.17 kB
+ℹ [ESM] lib\index.d.ts   10.17 kB │ gzip:  3.86 kB
+ℹ [ESM] 2 files, total: 264.97 kB
+✔ Build complete in 1003ms
+$ pnpm run typecheck && pnpm run test && pnpm run build
+$ tsc -p tsconfig.json && tsc -p tsconfig.client.json
+$ vitest run
+$ tsdown
+
+exit 0

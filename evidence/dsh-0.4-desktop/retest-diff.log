@@ -1,0 +1,21 @@
+git diff --check
+warning: in the working copy of 'HANDOFF.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'PLAN.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'STAGE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/SYSTEM_ARCHITECTURE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/specifications/FUNCTION_CATALOG.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/specifications/OPENUI_LANGUAGE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/testing/TEST_PLAN.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/upstream/MIGRATION_MATRIX.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'evidence/dsh-0.4-desktop/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/client/TurnCards.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/client/VisualizeCard.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/client/tool-card-visibility.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/core/legacy-tool.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/fragment.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/plot.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/skill.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/capability-consistency.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/turn-cards.spec.tsx', LF will be replaced by CRLF the next time Git touches it
+exit 0

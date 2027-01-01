@@ -1,0 +1,12 @@
+node --input-type=module (stdin) edge-measured
+{"test":"cdd42390-2200","innerWidth":840,"innerHeight":545,"scroll":545,"overflow":0,"dims":[[836,390,390]],"tex":[0],"paths":2}
+{"test":"cdd42390-720","innerWidth":720,"innerHeight":545,"scroll":545,"overflow":0,"dims":[[716,390,390]],"tex":[0],"paths":2}
+{"test":"cdd42390-320","innerWidth":320,"innerHeight":487,"scroll":487,"overflow":0,"dims":[[316,234,234]],"tex":[0],"paths":2}
+{"test":"dbbf145e-2200","innerWidth":840,"innerHeight":515,"scroll":515,"overflow":0,"dims":[[810,390,390]],"tex":[],"paths":1}
+{"test":"dbbf145e-720","innerWidth":720,"innerHeight":515,"scroll":515,"overflow":0,"dims":[[690,390,390]],"tex":[],"paths":1}
+{"test":"dbbf145e-320","innerWidth":320,"innerHeight":432,"scroll":432,"overflow":0,"dims":[[290,230,230]],"tex":[],"paths":1}
+{"test":"edbe9497-720","innerWidth":720,"innerHeight":836,"scroll":836,"overflow":0,"dims":[[716,410,410],[350,278,278],[350,278,278]],"tex":[0],"paths":3}
+{"test":"edbe9497-320","innerWidth":320,"innerHeight":1008,"scroll":1008,"overflow":0,"dims":[[316,262,262],[316,262,262],[316,262,262]],"tex":[0],"paths":3}
+{"test":"edbe9497-2200","innerWidth":1320,"innerHeight":968,"scroll":968,"overflow":0,"dims":[[1316,410,410],[650,410,410],[650,410,410]],"tex":[0],"paths":3}
+PASS 9 standalone Edge fixtures
+exit 0

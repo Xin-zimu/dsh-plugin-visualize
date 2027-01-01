@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
+import { Context } from '@deepseek-ai/cordis'
+import { ToolsService } from '@deepseek-ai/dsh-tools'
+import { apply, Config } from '../src/index.ts'
 import { visualizeTool } from '../src/tool.ts'
 import { visualizeSkillProvider } from '../src/skill.ts'
 
@@ -64,14 +66,15 @@ describe('visualizeTool sandbox policy', () => {
     } as unknown as Context
 
     const tool = visualizeTool(ctx, 1000)
+    const args = {
+      action: 'update' as const,
+      path: 'viz/lab-0badf00d.html',
+      title: 'Lab',
+      old_str: 'p99 480ms',
+      new_str: 'p99 120ms',
+    }
     const value = await tool.execute(
-      {
-        action: 'update',
-        path: 'viz/lab-0badf00d.html',
-        title: 'Lab',
-        old_str: 'p99 480ms',
-        new_str: 'p99 120ms',
-      },
+      args,
       { agent: { session: { header: { cwd: '/work/session' } } } } as never,
     ) as { action: string; fragment: string; path: string }
 
@@ -82,6 +85,9 @@ describe('visualizeTool sandbox policy', () => {
     expect(value.path).toBe('/work/session/viz/lab-0badf00d.html')
     expect(written.path).toBe(value.path)
     expect(written.content).toBe(value.fragment)
+    expect(tool.output?.presentationMeta?.(args, value)).toMatchObject({
+      kind: 'visualize', action: 'update', path: value.path, fragment: value.fragment,
+    })
   })
 
   /**
@@ -184,6 +190,83 @@ describe('visualizeTool sandbox policy', () => {
  * searching the user's home directories for one.
  */
 describe('visualizeTool description', () => {
+  it('registers at startup before DSH selects a tool registry for the agent', () => {
+    const ctx = new Context()
+    ctx.provide('systemPrompt', {
+      tools: () => {},
+      section: () => () => {},
+      getSectionOrder: () => 10100,
+    } as never)
+    ctx.provide('skills', { registerProvider: () => {} } as never)
+    ctx.provide('fs', {} as never)
+    const tools = new ToolsService(ctx)
+    apply(ctx, Config({} as never))
+    const tool = tools.getRegistration('visualize')
+    // Desktop registers the skill tool later. The initial definition is
+    // reused by the model, so it must already be safe to send as-is.
+    expect(tool?.description).toContain('dshViz.plot')
+    expect(tool?.description).not.toMatch(/\.md\b|DSH_HOME|<workspace>/)
+    expect(tool?.guidance?.text).toContain('signed slope')
+  })
+
+  it('keeps the common path compact, self-contained and scoped to the card', async () => {
+    const host = { get: () => ({ getSectionOrder: () => 10100 }) } as unknown as Context
+    const tool = visualizeTool(host, 100000)
+    const entry = await visualizeSkillProvider().get({} as never, {})
+    const sizes = {
+      description: tool.description.length,
+      guidance: tool.guidance!.text.length,
+      parameters: JSON.stringify(tool.parameters).length,
+      skillListing: entry!.description!.length,
+    }
+    console.info('visualize prompt characters', sizes)
+    expect(tool.description).not.toContain('read the same contract from')
+    expect(sizes.description).toBeLessThan(1800)
+    expect(sizes.guidance).toBeLessThan(900)
+    expect(sizes.parameters).toBeLessThan(1500)
+    expect(sizes.skillListing).toBeLessThan(250)
+    expect(tool.guidance!.text).toMatch(/skip skill and reference reads/i)
+    expect(tool.guidance!.text).toContain('Never put data-viz tags in chat')
+    expect(tool.guidance!.text).toContain('$\\frac{a}{b}$')
+    expect(tool.guidance!.text).toContain('^{')
+    expect(tool.guidance!.text).toMatch(/zero gradient.*first.order/i)
+    expect(tool.description).toContain('label:')
+    expect(tool.description).toContain('data-viz-sig')
+    expect(tool.description).toContain('breaks')
+    expect(tool.description).toContain('keyPoints')
+    expect(tool.description).toContain('old_str')
+  })
+
+  it('avoids filesystem detours on a skill-enabled host and teaches signed and approximate results', () => {
+    const host = {
+      tools: { getRegistration: (name: string) => name === 'skill' ? { name } : undefined },
+      get: () => ({ getSectionOrder: () => 10100 }),
+    } as unknown as Context
+    const tool = visualizeTool(host, 100000)
+    expect(tool.description).not.toMatch(/\.md\b|DSH_HOME|<workspace>/)
+    expect(tool.description).toContain('"whale" card style')
+    expect(tool.description).toContain('data-viz-approx')
+    expect(tool.description).toContain('var(--border)')
+    expect(tool.guidance!.text).toContain('signed slope')
+    expect(tool.guidance!.text).toContain('Skip cosmetic updates')
+    console.info('skill-enabled description + guidance characters', tool.description.length, tool.guidance!.text.length)
+  })
+
+  it('returns a single actionable warning without asking for a cosmetic retry', async () => {
+    const tool = visualizeTool({ get: () => undefined, fs: {
+      resolve: async (path: string) => ({ displayPath: path }),
+      writeText: async () => ({ version: 1 }),
+    } } as unknown as Context, 10000)
+    const result = await tool.execute(
+      { source: '<section style="border:1px solid #d0d7de">Gradient</section>', title: 'Gradient' },
+      { agent: { session: { header: { cwd: '/work/session' } } } } as never,
+    ) as { warnings: string }
+    expect(result.warnings.match(/VZ101/g)).toHaveLength(1)
+    expect(result.warnings).toContain('VZ101 warn at')
+    expect(result.warnings).not.toContain('patch these')
+    expect(result.warnings).toContain('Skip cosmetic updates')
+  })
+
   it('offers proactive authoring without prescribing a fixed lesson', async () => {
     const host = { get: () => ({ getSectionOrder: () => 10100 }) } as unknown as Context
     const tool = visualizeTool(host, 100000)
@@ -200,6 +283,7 @@ describe('visualizeTool description', () => {
     expect(tool.guidance?.text).toContain('<div data-viz-tex>')
     expect(tool.guidance?.text).toContain('at the top of the HTML card')
     expect(skill?.content).toContain('<div data-viz-tex>')
+    expect(skill?.content).toContain('$$e^{-\\frac{t}{RC}}$$')
     expect([tool.description, tool.guidance?.text, skill?.description].join('\n')).not.toMatch(/load (?:the visualize skill )?before the first/i)
     expect(visualizeTool({} as Context, 100000).guidance).toBeUndefined()
     expect(skill?.content).toContain('pass the complete HTML fragment or')

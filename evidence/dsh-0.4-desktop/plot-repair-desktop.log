@@ -1,0 +1,25 @@
+session-396ec8fc-c93d-4f19-859b-cb053c86d14b [
+  [ undefined, 2298, 'visualization-dd1ecfcd.whale.html' ],
+  [ 'update', 2561, 'visualization-dd1ecfcd.whale.html' ],
+  [ 'update', 2580, 'visualization-dd1ecfcd.whale.html' ]
+]
+disk matches latest result; turns [ 1, 2, 2 ]
+patch 1 exact match 128 to 391
+patch 2 exact match 80 to 99
+0.5 [ '0.50 ms', '4.00 kHz', '2.00 kHz' ] 0 dots, last radius undefined => 10 dots, last radius 3 spectrum, readouts and slider identical
+1 [ '1.00 ms', '2.00 kHz', '1.00 kHz' ] 0 dots, last radius undefined => 10 dots, last radius 3 spectrum, readouts and slider identical
+5 [ '5.00 ms', '0.40 kHz', '0.20 kHz' ] 0 dots, last radius undefined => 2 dots, last radius 3 spectrum, readouts and slider identical
+session-3e439707-5896-463b-a20b-33f829c48d2b [ [ undefined, 1594, 'visualization-0b05a282.whale.html' ] ]
+disk matches latest result; turns [ 1 ]
+21 [ '21', '0.299' ] 21 dots, last radius 3 => 21 dots, last radius 3 spectrum, readouts and slider identical
+session-99009459-353e-41a4-956b-466cea611df6 [
+  [ undefined, 8283, 'visualization-d428eaf7.whale.html' ],
+  [ 'update', 8329, 'visualization-d428eaf7.whale.html' ],
+  [ 'update', 8335, 'visualization-d428eaf7.whale.html' ]
+]
+disk matches latest result; turns [ 1, 2, 2 ]
+patch 1 exact match 153 to 199
+patch 2 exact match 46 to 52
+4 [ '4', '4 个样本', '±0.500π rad/样本', '1.000π rad/样本' ] 69 dots, last radius 1.00 => 69 dots, last radius 1.90 spectrum, readouts and slider identical
+21 [ '21', '21 个样本', '±0.095π rad/样本', '0.190π rad/样本' ] 69 dots, last radius 1.00 => 69 dots, last radius 1.90 spectrum, readouts and slider identical
+64 [ '64', '64 个样本', '±0.031π rad/样本', '0.063π rad/样本' ] 69 dots, last radius 1.00 => 69 dots, last radius 1.90 spectrum, readouts and slider identical

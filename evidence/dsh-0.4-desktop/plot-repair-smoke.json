@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-31T13:21:04.638Z",
+ "what": "smoke",
+ "facts": {
+  "verdict": "BLOCKED",
+  "reason": "bsk daemon is not reachable: Command failed: bsk status --json"
+ },
+ "detail": []
+}
